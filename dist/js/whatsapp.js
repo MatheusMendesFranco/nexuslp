@@ -30,6 +30,7 @@
     return 'https://api.whatsapp.com/send/?phone=5521972599900&text=' + encodeURIComponent(messages[origin] || messages.header);
   }
   function prepare(link) {
+    if (link.hasAttribute("data-whatsapp-preserve")) return;
     link.href = url(link.dataset.ctaOrigin);
     link.target = '_blank'; link.rel = 'noopener noreferrer';
     const label = labels[link.dataset.ctaOrigin];

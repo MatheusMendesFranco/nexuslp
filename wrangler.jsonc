@@ -1,0 +1,7 @@
+{
+  "name": "nexuslp-v11-draft",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": false,
+  "assets": {"directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"]}
+}

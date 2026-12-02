@@ -68,19 +68,15 @@ test('V8.2: product identity is present in navigation, body, windows and metadat
   const live=app({storage:saved(true,false)},route+'/index.html');live.document.querySelector('[data-cta-origin="'+code+'-hero"]').click();
   assert.equal(live.window.dataLayer.find(e=>e.event==='cta_click').product,route);
  }
- for(const file of pages){const doc=environment(markup(file)).document;assert.equal(doc.querySelectorAll('.nx-footer .nx-lockup').length,2);}
+ for(const file of pages){const doc=environment(markup(file)).document;assert.equal(doc.querySelectorAll('.nx-footer .nx-lockup').length,file==='index.html'?0:2);}
 });
 
-test('V8.2: home bands and shortcuts distinguish both products without replacing their flows',()=>{
- const doc=environment(markup('index.html')).document;
- for(const code of ['lf','bd']){
-  const band=doc.querySelector('#solucao-'+code);assert.equal(band.dataset.product,code);
-  assert.ok(band.classList.contains('nx-product-band'));assert.ok(band.querySelector('h2.nx-product-name'));
-  assert.ok(band.querySelector('.nx-product-name'));assert.ok(!band.querySelector('.nx-lockup'));assert.equal(band.querySelectorAll('.nx-flow-track li').length,5);
- }
- assert.equal(doc.querySelectorAll('.nx-product-shortcuts a').length,2);
- assert.equal(doc.querySelectorAll('.nx-product-connector .nx-lockup').length,2);
- assert.match(doc.querySelector('.nx-product-connector').textContent,/Funcionam separadas. Podem trabalhar juntas/);
+test('V11: home replaces retired offers with approved commercial sections',()=>{
+ const d=environment(markup('index.html')).document;
+ assert.equal(d.querySelectorAll('.nx-product-shortcuts,.nx-product-band,.nx-demo-tabs').length,0);
+ assert.ok(d.querySelector('#o-que-fazemos'));assert.ok(d.querySelector('#simulador'));
+ assert.equal(d.querySelectorAll('[data-lead-form]').length,2);
+ assert.doesNotMatch(d.body.textContent,/Linha de Frente|Balcão Digital/);
 });
 
 test('V8.2: method and prospect rails keep flips exclusive, keyboard focus and narrative',()=>{
@@ -103,10 +99,10 @@ test('V8.2: method and prospect rails keep flips exclusive, keyboard focus and n
 
 test('V8.2: layout rhythm preserves facts, all persona flips and accessible FAQs',()=>{
  for(const file of ['index.html','linha-de-frente/index.html','balcao-digital/index.html']){
-  const doc=environment(markup(file)).document;assert.ok(doc.querySelector('.nx-faq-layout .nx-faq-intro'));
-  assert.ok(doc.querySelector('.nx-faq-layout .nx-faq details summary'));assert.ok(doc.querySelector('.nx-final'));
+  const doc=environment(markup(file)).document;assert.ok(doc.querySelector(file==='index.html'?'#duvidas .nx-section-intro':'.nx-faq-layout .nx-faq-intro'));
+  assert.ok(doc.querySelector(file==='index.html'?'#duvidas .nx-faq details summary':'.nx-faq-layout .nx-faq details summary'));assert.ok(doc.querySelector('.nx-final'));
  }
- const home=environment(markup('index.html')).document;assert.equal(home.querySelectorAll('.nx-trust.nx-bento dt').length,4);assert.match(home.querySelector('#confianca').textContent,/Você sabe com quem fala/);
+ const home=environment(markup('index.html')).document;assert.equal(home.querySelectorAll('.nx-v11-benefits li').length,6);assert.match(home.querySelector('#diferencial').textContent,/A Nexus acompanha/);
  const lf=environment(markup('linha-de-frente/index.html')).document;assert.ok(lf.querySelector('.nx-operation-bento [data-flip]'));assert.ok(lf.querySelector('.nx-comparison'));
  const bd=environment(markup('balcao-digital/index.html')).document;assert.equal(bd.querySelectorAll('.nx-persona-bento [data-flip]').length,8);assert.equal(bd.querySelectorAll('.nx-fact-strip .nx-index').length,3);assert.equal(bd.querySelectorAll('.nx-comparison h3').length,2);
  for(const button of bd.querySelectorAll('.nx-persona-bento [data-flip]')){
@@ -123,7 +119,7 @@ test('V8.2: preference status dismisses, restarts its timeout and is not restore
  env.advanceTime(2999);assert.ok(toast.textContent);env.advanceTime(1);assert.equal(toast.textContent,'');
  assert.equal(app({storage:env.storageValue}).document.querySelector('.nx-cookie-toast').textContent,'');
  const css=fs.readFileSync(path.join(root,'css/consent.css'),'utf8');assert.match(css,/\.nx-cookie-toast:empty\s*\{\s*display:none/);
- for(const id of ['solucao-lf','solucao-bd'])assert.ok(doc.querySelector('#'+id+' .nx-product-copy .nx-veil'));
+ for(const id of ['o-que-fazemos','diferencial'])assert.ok(doc.querySelector('#'+id+' .nx-veil'));
 });
 
 test('V8.2: product text and CTA gradient samples meet AA against Nexus Void',()=>{
@@ -143,8 +139,8 @@ test('4 pages: unique IDs, one H1, existing local assets/routes and ARIA referen
   for(const el of doc.querySelectorAll('.nx-r'))assert.ok(el.closest('[data-scene]'),`${file}: animated text must belong to a scene`);
   const ids=doc.querySelectorAll('[id]').map(el=>el.id);assert.equal(new Set(ids).size,ids.length,file);
   for(const el of doc.querySelectorAll('[aria-controls], [aria-labelledby], [aria-describedby]'))for(const name of ['aria-controls','aria-labelledby','aria-describedby'])for(const id of (el.getAttribute(name)||'').split(/\s+/).filter(Boolean))assert.ok(ids.includes(id),`${file}: ${name}=${id}`);
-  for(const el of doc.querySelectorAll('[href], [src]'))for(const name of ['href','src']){const raw=el.getAttribute(name);if(!raw||/^(https?:|mailto:|data:)/.test(raw))continue;const [pathname,hash]=raw.split('#');if(hash&&(!pathname||pathname==='/')){if(!pathname||file==='index.html')assert.ok(ids.includes(hash),`${file}: ${raw}`);}if(pathname){const local=pathname.split('?')[0];assert.ok(local.startsWith('/'),`Root relative asset: ${raw}`);const target=path.join(root,local.endsWith('/')?local+'index.html':local);assert.ok(fs.existsSync(target),`${file}: ${raw}`);if(hash)assert.ok(markup(local.replace(/^\//,'')+'index.html').includes(`id="${hash}"`));}}
-  assert.ok(html.includes('Preferências de cookies'));assert.ok(html.includes('64.020.297/0001-30'));assert.ok(html.includes('contato@nexusfluxo.com'));
+  for(const el of doc.querySelectorAll('[href], [src]'))for(const name of ['href','src']){const raw=el.getAttribute(name);if(!raw||/^(https?:|mailto:|tel:|data:)/.test(raw))continue;const [pathname,hash]=raw.split('#');if(hash&&(!pathname||pathname==='/')){if(!pathname||file==='index.html')assert.ok(ids.includes(hash),`${file}: ${raw}`);}if(pathname){const local=pathname.split('?')[0];assert.ok(local.startsWith('/'),`Root relative asset: ${raw}`);const target=path.join(root,local.endsWith('/')?local+'index.html':local);assert.ok(fs.existsSync(target),`${file}: ${raw}`);if(hash)assert.ok(markup(local.replace(/^\//,'')+'index.html').includes(`id="${hash}"`));}}
+  assert.ok(html.includes('Preferências de cookies'));if(file!=='index.html')assert.ok(html.includes('64.020.297/0001-30'));assert.ok(html.includes('contato@nexusfluxo.com'));
   assert.doesNotMatch(html,/connect\.facebook\.net|facebook\.com\/tr|<noscript><img/);
   assert.doesNotMatch(html,/raspagem|scraping/i);
  }
@@ -153,11 +149,11 @@ test('4 pages: unique IDs, one H1, existing local assets/routes and ARIA referen
 test('Commercial links work without JS and use exact per-origin message',()=>{
  const env=app();
  for(const file of pages)for(const el of environment(markup(file)).document.querySelectorAll('[data-contact="whatsapp"]')){
-  assert.equal(el.getAttribute('href'),env.window.NEXUS.whatsapp.url(el.dataset.ctaOrigin));assert.equal(el.getAttribute('target'),'_blank');assert.match(el.getAttribute('rel'),/noopener/);assert.match(el.getAttribute('aria-label'),/nova aba/);
+  assert.equal(el.getAttribute('href'),el.hasAttribute('data-whatsapp-preserve')?'https://wa.me/5521972599900':env.window.NEXUS.whatsapp.url(el.dataset.ctaOrigin));assert.equal(el.getAttribute('target'),'_blank');assert.match(el.getAttribute('rel'),/noopener/);assert.match(el.getAttribute('aria-label'),/nova aba/);
  }
 });
-test('I-01: six approved CTA captions and accessible names never include attribution',()=>{
- const labels={hero:'Quero melhorar meu comercial',final:'Conversar com a Nexus','lf-hero':'Quero conhecer a Linha de Frente','lf-final':'Quero conhecer a Linha de Frente','bd-hero':'Quero conhecer o Balcão Digital','bd-final':'Quero conhecer o Balcão Digital'};
+test('I-01: historical product CTA captions and accessible names never include attribution',()=>{
+ const labels={'lf-hero':'Quero conhecer a Linha de Frente','lf-final':'Quero conhecer a Linha de Frente','bd-hero':'Quero conhecer o Balcão Digital','bd-final':'Quero conhecer o Balcão Digital'};
  let count=0;
  for(const file of pages){
   const staticDoc=environment(markup(file)).document,env=app({},file);
@@ -174,7 +170,7 @@ test('I-01: six approved CTA captions and accessible names never include attribu
    assert.equal(live.textContent,label);assert.equal(live.getAttribute('aria-label'),accessible);assert.equal(live.dataset.ctaOrigin,origin);
   }
  }
- assert.equal(count,6);
+ assert.equal(count,4);
 });
 test('I-02: both article and footer reopen preferences, focus the dialog and restore the opener',()=>{
  const env=app({},'privacidade/index.html'),doc=env.document,dialog=doc.querySelector('dialog');
@@ -188,7 +184,7 @@ test('I-02: both article and footer reopen preferences, focus the dialog and res
  const reloaded=app({storage:env.storageValue},'privacidade/index.html');assert.equal(reloaded.window.fbq,undefined);assert.equal(reloaded.document.querySelector('#nexus-meta-pixel'),null);
 });
 test('I-03: hiding the active control blurs it in the fixture; LF keeps keyboard continuity',()=>{
- for(const file of ['index.html','linha-de-frente/index.html']){
+ for(const file of ['linha-de-frente/index.html']){
   const env=app({},file),doc=env.document;
   const start=doc.querySelector('[data-lf-start]'),next=doc.querySelector('[data-lf-next]'),reset=doc.querySelector('[data-lf-reset]');
   start.focus();start.hidden=true;assert.equal(doc.activeElement,doc.body);start.hidden=false;
@@ -237,7 +233,7 @@ test('I-04: accessible retention table and policy publish the same explicit peri
 test('I-05: public copy describes configured behavior and follow-up without absolute AI promises',()=>{
  const publicSources=[...pages.map(markup),...fs.readdirSync(path.join(root,'js')).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(path.join(root,'js',f),'utf8'))];
  publicSources.forEach(text=>assert.doesNotMatch(text,/não inventa|nunca erra|não comete erros|respostas? (?:sempre )?sem erros/i));
- for(const file of ['index.html','balcao-digital/index.html','privacidade/index.html']){
+ for(const file of ['balcao-digital/index.html','privacidade/index.html']){
   assert.match(markup(file),/configurado para/i);assert.match(markup(file),/As conversas são acompanhadas para corrigir falhas/);
  }
  assert.match(app().window.NEXUS.content.chats[3].note,/As conversas são acompanhadas para corrigir falhas/);
@@ -279,23 +275,24 @@ test('Cross-tab revocation stops tracking and clears previous consent',()=>{
 });
 test('Events are identifiers only, and no Lead conversion is emitted',()=>{
  const env=app({storage:saved(true,true)});env.document.querySelector('[data-cta-origin="hero"]').click();
- assert.ok(env.window.dataLayer.some(x=>x.event==='cta_click'));assert.ok(env.window.dataLayer.some(x=>x.event==='whatsapp_exit'));
+ assert.ok(env.window.dataLayer.some(x=>x.event==='cta_click'));assert.ok(!env.window.dataLayer.some(x=>x.event==='whatsapp_exit'),'Hero goes to form, not WhatsApp');
  env.window.NEXUS.track('Lead',{origin:'hero'});env.window.NEXUS.track('pain_select',{pain:'oportunidades',email:'private@example.com',text:'secret'});
  assert.doesNotMatch(JSON.stringify(env.window.dataLayer),/private|secret|Lead/);
  assert.doesNotMatch(JSON.stringify(env.window.fbq.queue),/private|secret|Lead/);
 });
 test('Product views observed before consent are sent once after the respective opt-in',()=>{
- const env=app();assert.equal(env.window.dataLayer,undefined);
+ const env=app({},'linha-de-frente/index.html');assert.equal(env.window.dataLayer,undefined);
+ const count=env.document.querySelectorAll('[data-product-view]').length;assert.ok(count>0);
  env.document.querySelector('[data-consent="accept"]').click();
- assert.equal(env.window.dataLayer.filter(e=>e.event==='product_view').length,2);
- assert.equal(env.window.fbq.queue.filter(e=>e[0]==='trackCustom'&&e[1]==='product_view').length,2);
+ assert.equal(env.window.dataLayer.filter(e=>e.event==='product_view').length,count);
+ assert.equal(env.window.fbq.queue.filter(e=>e[0]==='trackCustom'&&e[1]==='product_view').length,count);
  env.document.querySelector('[data-consent="accept"]').click();
- assert.equal(env.window.dataLayer.filter(e=>e.event==='product_view').length,2);
+ assert.equal(env.window.dataLayer.filter(e=>e.event==='product_view').length,count);
 });
 test('Pain selection changes narrative, panel, selection and announcement',()=>{
  const env=app({storage:saved(true,false)}),doc=env.document;
- for(const id of ['oportunidades','atendimento','retorno','informacao']){const button=doc.querySelector(`[data-pain="${id}"]`);button.click();assert.equal(doc.querySelector(`[data-pain-panel="${id}"]`).hidden,false);assert.equal(button.getAttribute('aria-expanded'),'true');assert.ok(doc.querySelector('[data-pain-status]').textContent);button.click();assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.querySelector(`[data-pain-panel="${id}"]`).hidden,true);}
- assert.equal(env.window.dataLayer.filter(e=>e.event==='pain_select').length,4);
+ for(const id of ['atendimento','retorno','informacao']){const button=doc.querySelector(`[data-pain="${id}"]`);button.click();assert.equal(doc.querySelector(`[data-pain-panel="${id}"]`).hidden,false);assert.equal(button.getAttribute('aria-expanded'),'true');assert.ok(doc.querySelector('[data-pain-status]').textContent);button.click();assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.querySelector(`[data-pain-panel="${id}"]`).hidden,true);}
+ assert.equal(env.window.dataLayer.filter(e=>e.event==='pain_select').length,3);
 });
 test('LF has 8 editorial steps, optional follow-up branch and meeting; BD has 4 scenarios',()=>{
  const env=app({storage:saved(true,false)},'linha-de-frente/index.html'),doc=env.document;
@@ -306,9 +303,11 @@ test('LF has 8 editorial steps, optional follow-up branch and meeting; BD has 4 
  const bd=app({},'balcao-digital/index.html');for(let i=0;i<4;i++){bd.document.querySelector(`[data-chat-choice="${i}"]`).click();bd.advanceTime(450);assert.ok(bd.document.querySelector('[data-chat-log]').textContent.length>150);}
  assert.match(bd.document.querySelector('[data-chat-log]').textContent,/Não tenho essa informação/);
 });
-test('Home short demos and independent selection work',()=>{
- const env=app({width:360}),doc=env.document;doc.querySelector('[data-lf-start]').click();assert.match(doc.querySelector('[data-lf-output]').textContent,/1 \/ 4/);doc.querySelector('[data-demo-tab="bd"]').click();assert.equal(doc.querySelector('[data-demo-panel="lf"]').hidden,true);assert.equal(doc.querySelector('[data-demo-panel="bd"]').hidden,false);doc.querySelector('[data-chat-choice="2"]').click();env.advanceTime(450);assert.equal(doc.querySelector('[data-chat-log]').querySelectorAll('.nx-chat-bubble').length,4);
+test('V11: two forms replace short home demos without removing archived product interactions',()=>{
+ const doc=app({width:390}).document;assert.equal(doc.querySelectorAll('[data-demo-panel],[data-demo-tab]').length,0);
+ assert.equal(doc.querySelectorAll('[data-sim-range]').length,4);assert.equal(doc.querySelectorAll('[data-lead-form]').length,2);
 });
+
 test('Engine on all pages at 8 widths: finite coordinates, scroll, reverse, idle and mobile buffer',()=>{
  for(const file of pages)for(const width of [320,360,390,430,768,1024,1440,1920]){
   const env=app({width},file,true);env.flush(70);const debug=env.window.NEXUS_DEBUG;assert.ok(debug,`${file} ${width}`);
@@ -335,7 +334,7 @@ test('All historical formations run independently; pointer, menu focus and dynam
  env.event('keydown',{key:'Escape'});assert.equal(doc.activeElement,button);assert.equal(doc.querySelector('#menu').inert,true);
 });
 test('V7: card groups use native buttons, keyboard toggles and readable controlled backs',()=>{
- const expected=[['index.html',9],['linha-de-frente/index.html',7],['balcao-digital/index.html',8]];
+ const expected=[['index.html',13],['linha-de-frente/index.html',7],['balcao-digital/index.html',8]];
  for(const [file,count] of expected){const env=app({},file),doc=env.document,cards=doc.querySelectorAll('[data-flip]');assert.equal(cards.length,count);
   for(const button of cards){assert.equal(button.tagName,'BUTTON');const panel=doc.querySelector('#'+button.getAttribute('aria-controls'));assert.ok(panel.textContent.trim().length>20);if(button.getAttribute('aria-expanded')==='true')button.click();assert.equal(panel.hidden,true);
    button.focus();button.pressKey('Enter');assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(panel.hidden,false);assert.equal(doc.activeElement,button);
@@ -350,19 +349,17 @@ test('V7: reduced-motion cards have no 3D, no field pulse and immediate chat res
  doc.querySelector('[data-chat-choice="3"]').click();assert.equal(doc.querySelector('[data-chat-typing]').hidden,true);assert.match(doc.querySelector('[data-chat-log]').textContent,/Não tenho essa informação/);
  const css=fs.readFileSync(path.join(root,'css/v7.css'),'utf8');assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?perspective:none[\s\S]*?transform:none !important/);assert.match(css,/\.nx-flip-back\[hidden\][^{]*\{[^}]*display:block !important[^}]*visibility:hidden/);
 });
-test('V7: home shows two framed windows on desktop and tabs on mobile',()=>{
- for(const width of [360,768,1440]){const env=app({width}),doc=env.document;assert.equal(doc.querySelectorAll('.nx-window-bar').length,2);
-  assert.equal(doc.querySelector('[data-demo-panel="lf"]').hidden,false);assert.equal(doc.querySelector('[data-demo-panel="bd"]').hidden,width<768);
-  doc.querySelector('[data-demo-tab="bd"]').click();assert.equal(doc.querySelector('[data-demo-panel="lf"]').hidden,width<768);assert.equal(doc.querySelector('[data-demo-panel="bd"]').hidden,false);
- }
+test('V11: simulator and form CTAs preserve native anchor fallback at every width',()=>{
+ for(const width of [360,768,1440]){const doc=app({width}).document;assert.equal(doc.querySelector('[data-sim-cta]').getAttribute('href'),'#form-final');assert.ok(doc.querySelector('#form-final'));assert.ok(doc.querySelector('#form-hero'));}
 });
+
 test('V7: LF window advances by scroll only after starting on desktop, preserving control focus',()=>{
  for(const options of [{width:1440},{width:360},{width:1440,reduced:true}]){
-  const env=app(options),doc=env.document,demo=doc.querySelector('[data-demo-lf]');demo._rect={left:40,top:0,width:700,height:2500};
+  const env=app(options,'linha-de-frente/index.html'),doc=env.document,demo=doc.querySelector('[data-demo-lf]');demo._rect={left:40,top:0,width:700,height:2500};
   env.scrollTo(100);assert.match(doc.querySelector('[data-lf-output]').textContent,/E-mail de abordagem/);
   const start=doc.querySelector('[data-lf-start]');start.focus();start.click();const next=doc.querySelector('[data-lf-next]');assert.equal(doc.activeElement,next);
-  env.scrollTo(100+env.height*.36);assert.match(doc.querySelector('[data-lf-output]').textContent,options.width>=1024&&!options.reduced?/2 \/ 4/:/1 \/ 4/);
-  if(options.width>=1024&&!options.reduced){env.scrollTo(100+env.height*1.1);assert.match(doc.querySelector('[data-lf-output]').textContent,/Reunião agendada/);assert.equal(doc.activeElement,doc.querySelector('[data-lf-reset]'));}
+  env.scrollTo(100+env.height*.36);assert.match(doc.querySelector('[data-lf-output]').textContent,options.width>=1024&&!options.reduced?/2 \/ 8/:/1 \/ 8/);
+  if(options.width>=1024&&!options.reduced){env.scrollTo(100+env.height*2.5);assert.match(doc.querySelector('[data-lf-output]').textContent,/Reunião agendada/);assert.equal(doc.activeElement,doc.querySelector('[data-lf-reset]'));}
  }
 });
 test('Polimento 2: windows open with email and a complete conversation, without interaction events',()=>{

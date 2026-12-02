@@ -1,7 +1,7 @@
 /* Small consent-aware event layer. A click is never reported as a Lead. */
 (() => {
   'use strict';
-  const allowed = new Set(['product_view', 'demo_interaction', 'pain_select', 'cta_click', 'whatsapp_exit', 'theme_toggle']);
+  const allowed = new Set(['product_view', 'demo_interaction', 'pain_select', 'cta_click', 'whatsapp_exit', 'theme_toggle', 'simulator_interaction', 'simulator_cta']);
   function track(event, values = {}) {
     if (!allowed.has(event)) return false;
     const consent = window.NEXUS.consent.get();
@@ -17,6 +17,16 @@
     if (consent.marketing && typeof window.fbq === 'function') window.fbq('trackCustom', event, payload);
     return consent.measurement || consent.marketing;
   }
+  const confirmed = new Set();
+  window.NEXUS.confirmLead = (id, origin) => {
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) || confirmed.has(id)) return false;
+    confirmed.add(id);
+    const consent=window.NEXUS.consent.get();
+    const payload={page:location.pathname,origin:['hero','final'].includes(origin)?origin:'site'};
+    if(consent.measurement){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'lead_submitted',...payload});}
+    if(consent.marketing && typeof window.fbq==='function')window.fbq('track','Lead',payload,{eventID:id});
+    return true;
+  };
   window.NEXUS.track = track;
   document.addEventListener('click', event => {
     const cta = event.target.closest('[data-cta-origin]');
