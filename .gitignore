@@ -12,3 +12,8 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# Wrangler local secrets and artifacts
+.dev.vars
+.dev.vars.*
+.wrangler/
