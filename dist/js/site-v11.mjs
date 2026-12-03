@@ -13,7 +13,7 @@ function render(){const result=calculate(values);cancelAnimationFrame(animation)
  function tick(t){const q=reduced?1:Math.min(1,(t-start)/220);const next={};for(const k of ['neglected','sales','monthly','annual'])next[k]=from[k]+(result[k]-from[k])*q;show(next);if(q<1)animation=requestAnimationFrame(tick);}
  if(reduced)show(result);else animation=requestAnimationFrame(tick);
  const followed=100-values.neglect;document.querySelector('[data-sim-bar]').style.width=followed+'%';const distribution=`${number.format(followed)}% acompanhados · ${number.format(values.neglect)}% negligenciados`;
- document.querySelector('[data-sim-distribution]').textContent=distribution;document.querySelector('.nx-sim-bar').setAttribute('aria-label',distribution);
+ document.querySelector('[data-sim-followed-label]').textContent=number.format(followed)+'% acompanhados';document.querySelector('[data-sim-neglected-label]').textContent=number.format(values.neglect)+'% negligenciados';document.querySelector('.nx-sim-bar').setAttribute('aria-label',distribution);
  const displayed=displaySimulation(result);const message=`Olá! Fiz a simulação da Nexus: ${number.format(values.leads)} leads/mês, ${number.format(values.neglect)}% sem acompanhamento, conversão estimada de ${number.format(values.conversion)}%, ticket de ${currency.format(values.ticket)}. Potencial bruto: ${currency.format(displayed.monthly)}/mês e ${currency.format(displayed.annual)}/ano. Quero conversar sobre minha operação.`;
  document.querySelector('[data-sim-whatsapp]').href='https://wa.me/5521972599900?text='+encodeURIComponent(message);hidden();
 }
