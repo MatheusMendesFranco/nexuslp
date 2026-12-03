@@ -30,7 +30,8 @@ function expected(salt,...parts){const a=createHash('sha256').update(JSON.string
 test('Worker: deterministic IDs converge with SDR phone salt; GET before POST; new consents unknown',async()=>{
  const {createHandler}=await load(),mock=mocked(),handle=handler(createHandler,mock);const r=await handle(req(),env);
  assert.equal(r.status,201);assert.deepEqual(await r.json(),{ok:true,submissionId:id});assert.equal(mock.writes().length,3);
- const [person,note,target]=mock.writes().map(c=>c.body);
+ assert.equal(mock.writes()[0].object,'notes');
+ const person=mock.writes().find(c=>c.object==='people').body,note=mock.writes().find(c=>c.object==='notes').body,target=mock.writes().find(c=>c.object==='noteTargets').body;
  assert.equal(person.id,expected('nexus-sdr-h1','person','+5521999999900'));
  assert.equal(note.id,expected('nexus-lp-v11','note',id));assert.equal(target.id,expected('nexus-lp-v11','target',id));
  assert.equal(person.consentimentoEmail,'DESCONHECIDO');assert.equal(person.consentimentoWhatsapp,'DESCONHECIDO');
@@ -66,9 +67,99 @@ test('Worker: partial target failure resumes in another isolate; same-job conten
  assert.equal(mock.writes().filter(c=>c.object==='people').length,1);assert.equal(mock.writes().filter(c=>c.object==='notes').length,1);
 });
 
+test('A1: independent isolates reject changed email/phone after success without touching original rows',async t=>{
+ const {createHandler}=await load();
+ for(const changed of [{email:'other@example.org'},{phone:'(21) 98888-8800'}])await t.test(Object.keys(changed)[0],async()=>{
+  const mock=mocked(),first=handler(createHandler,mock),second=handler(createHandler,mock);
+  assert.equal((await first(req(),env)).status,201);
+  const saved=structuredClone([...mock.rows]),writes=mock.writes().length;
+  const conflict=await second(req(input(changed)),env);assert.equal(conflict.status,409);assert.equal((await conflict.json()).ok,false);
+  assert.deepEqual([...mock.rows],saved);assert.equal(mock.writes().length,writes);
+  // A rejected candidate must not poison this isolate's cache for the actual owner.
+  assert.equal((await second(req(),env)).status,201);assert.deepEqual([...mock.rows],saved);
+ });
+});
+
+test('A1: durable reservation rejects changed payload after partial person or target failure',async t=>{
+ const {createHandler}=await load();
+ for(const object of ['people','noteTargets'])for(const changed of [{email:'other@example.org'},{phone:'(21) 98888-8800'}])await t.test(object+' / '+Object.keys(changed)[0],async()=>{
+  let failing=true;const mock=mocked({before:c=>c.object===object&&c.options.method==='POST'&&failing?new Response(null,{status:503}):null});
+  const first=handler(createHandler,mock),second=handler(createHandler,mock);
+  assert.equal((await first(req(),env)).status,502);
+  const saved=structuredClone([...mock.rows]),writes=mock.writes().length;
+  assert.ok(mock.rows.has('notes/'+expected('nexus-lp-v11','note',id)));
+  const conflict=await second(req(input(changed)),env);assert.equal(conflict.status,409);assert.equal((await conflict.json()).ok,false);
+  assert.deepEqual([...mock.rows],saved);assert.equal(mock.writes().length,writes);
+  failing=false;assert.equal((await second(req(),env)).status,201);
+  assert.equal(mock.rows.size,3);
+  const note=mock.rows.get('notes/'+expected('nexus-lp-v11','note',id));assert.deepEqual(note,saved.find(([key])=>key.startsWith('notes/'))[1]);
+  const target=mock.rows.get('noteTargets/'+expected('nexus-lp-v11','target',id));assert.equal(target.noteId,note.id);assert.equal(target.targetPersonId,expected('nexus-sdr-h1','person','+5521999999900'));
+ });
+});
+
+test('A1: concurrent divergent payloads reserve one immutable note across independent isolates',async t=>{
+ const {createHandler,validateLead,fingerprintLead}=await load();
+ for(const changed of [{email:'other@example.org'},{phone:'(21) 98888-8800'}])await t.test(Object.keys(changed)[0],async()=>{
+  let arrived=0,release;const both=new Promise(resolve=>release=resolve);
+  const mock=mocked({before:async c=>{
+   // Both initial reads miss: only atomic uniqueness of the note POST can pick the owner.
+   if(c.object==='notes'&&c.key&&c.options.method==='GET'&&arrived<2){if(++arrived===2)release();await both;return new Response(null,{status:404});}
+  }});
+  const handles=[handler(createHandler,mock),handler(createHandler,mock)],payloads=[input(),input(changed)];
+  const responses=await Promise.all(handles.map((h,i)=>h(req(payloads[i]),env)));
+  assert.deepEqual(responses.map(r=>r.status).sort((a,b)=>a-b),[201,409]);
+  const winner=responses.findIndex(r=>r.status===201),loser=1-winner,lead=validateLead(payloads[winner],now);
+  assert.equal((await responses[loser].json()).ok,false);assert.equal(mock.rows.size,3);
+  assert.equal(mock.writes().filter(c=>c.object==='people').length,1);
+  const note=mock.rows.get('notes/'+expected('nexus-lp-v11','note',id)),target=mock.rows.get('noteTargets/'+expected('nexus-lp-v11','target',id));
+  assert.ok(note.bodyV2.markdown.endsWith('Fingerprint SHA-256 (v1): '+await fingerprintLead(lead)));
+  assert.ok(note.bodyV2.markdown.includes(lead.email));assert.ok(note.bodyV2.markdown.includes(lead.e164));
+  assert.equal(target.noteId,note.id);assert.equal(target.targetPersonId,expected('nexus-sdr-h1','person',lead.e164));
+  assert.equal(mock.rows.get('people/'+target.targetPersonId).emails.primaryEmail,lead.email);
+  const saved=structuredClone([...mock.rows]),writes=mock.writes().length;
+  assert.equal((await handles[loser](req(payloads[winner]),env)).status,201);
+  assert.deepEqual([...mock.rows],saved);assert.equal(mock.writes().length,writes);
+ });
+});
+
+test('A1: target reconciliation validates noteId and targetPersonId on GET and POST conflict',async t=>{
+ const {createHandler}=await load();
+ for(const field of ['noteId','targetPersonId'])for(const conflictOnPost of [false,true])await t.test(field+' / '+(conflictOnPost?'POST conflict':'GET'),async()=>{
+  let hide=false;const mock=mocked({before:c=>{if(hide&&c.object==='noteTargets'&&c.key&&c.options.method==='GET'){hide=false;return new Response(null,{status:404});}}});
+  assert.equal((await handler(createHandler,mock)(req(),env)).status,201);
+  const key='noteTargets/'+expected('nexus-lp-v11','target',id);mock.rows.get(key)[field]=id2;
+  const saved=structuredClone([...mock.rows]);hide=conflictOnPost;
+  const response=await handler(createHandler,mock)(req(),env);assert.equal(response.status,409);assert.equal((await response.json()).ok,false);
+  assert.deepEqual([...mock.rows],saved);
+ });
+});
+
+test('A1: notes without durable fingerprint or with altered contents fail closed before person lookup',async t=>{
+ const {createHandler}=await load();
+ for(const mode of ['legacy','changed fingerprint','changed text'])await t.test(mode,async()=>{
+  const mock=mocked();assert.equal((await handler(createHandler,mock)(req(),env)).status,201);
+  const note=mock.rows.get('notes/'+expected('nexus-lp-v11','note',id));
+  if(mode==='legacy')note.bodyV2.markdown=note.bodyV2.markdown.replace(/\n\nFingerprint SHA-256 \(v1\): [a-f0-9]{64}$/,'');
+  else if(mode==='changed fingerprint')note.bodyV2.markdown=note.bodyV2.markdown.replace(/[a-f0-9]{64}$/, '0'.repeat(64));
+  else note.bodyV2.markdown='Different contents\n\n'+note.bodyV2.markdown;
+  const saved=structuredClone([...mock.rows]),start=mock.calls.length;
+  assert.equal((await handler(createHandler,mock)(req(),env)).status,409);assert.deepEqual([...mock.rows],saved);
+  assert.ok(mock.calls.slice(start).every(c=>c.object==='notes'&&c.options.method==='GET'));
+ });
+});
+
+test('A1: normalized replay survives cache expiration without binding token or timestamp',async()=>{
+ const {createHandler}=await load(),mock=mocked();let time=now;
+ const first=handler(createHandler,mock,{now:()=>time});assert.equal((await first(req(),env)).status,201);
+ const saved=structuredClone([...mock.rows]);time+=600001;
+ const replay=input({name:' Pessoa Exemplo ',email:' SYNTHETIC@EXAMPLE.ORG ',phone:'+55 (21) 99999-9900',startedAt:time-3000,turnstileToken:'another-token',attribution:{fbclid:'sintetico',utm_source:'teste'}});
+ assert.equal((await first(req(replay),env)).status,201);assert.deepEqual([...mock.rows],saved);
+ const fresh=handler(createHandler,mock,{now:()=>time});assert.equal((await fresh(req({...replay,email:'other@example.org'}),env)).status,409);assert.deepEqual([...mock.rows],saved);
+});
+
 test('Worker: incomplete phone lookup fails safely, no blind duplicate creation',async()=>{
  const {createHandler}=await load();const mock=mocked({before:c=>c.object==='people'&&!c.key?Response.json({data:{people:[]},pageInfo:{hasNextPage:true,endCursor:'same'}}):null});
- assert.equal((await handler(createHandler,mock)(req(),env)).status,502);assert.equal(mock.writes().length,0);
+ assert.equal((await handler(createHandler,mock)(req(),env)).status,502);assert.deepEqual(mock.writes().map(c=>c.object),['notes']);assert.equal(mock.rows.size,1);
 });
 
 test('Worker: unused simulation omitted, precise numbers formatted pt-BR, attribution cannot auto-link',async()=>{
