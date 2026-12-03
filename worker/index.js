@@ -2,6 +2,7 @@ import {calculate} from '../dist/js/opportunities.mjs';
 import {phoneVariants,sha256,stableId,personId,CREATION_CONSENTS} from './crm-contract.js';
 const BASE='https://twenty.nexusfluxo.com';
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+class SubmissionConflict extends Error {}
 const safe=(s,max)=>typeof s==='string'&&s.length<=max&&!/[\u0000-\u001f\u007f]/.test(s);
 const json=(status,body,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...extra}});
 export function validateLead(data,now) {
@@ -74,15 +75,19 @@ export function createHandler({fetchImpl=(...args)=>fetch(...args),now=()=>Date.
         const response=await request(`${object}/${id}?depth=0`,'GET',null,step+'_get');if(response.status===404)return null;if(!response.ok)throw Error('get');
         try{const data=await response.json(),row=data.data?.[singular];if(row?.id!==id)throw Error();return row;}catch{record(step+'_shape',response.status);throw Error('shape');}
       }
-      async function ensure(object,singular,id,fields,step){
-        const existing=await get(object,singular.toLowerCase().replace('notetarget','noteTarget'),id,step);if(existing)return existing.id;
+      async function ensure(object,singular,id,fields,step,matches=null){
+        const key=singular.toLowerCase().replace('notetarget','noteTarget');
+        const accept=row=>{if(matches&&!matches(row))throw new SubmissionConflict();return row.id;};
+        const existing=await get(object,key,id,step);if(existing)return accept(existing);
         try{
           const response=await request(object,'POST',{id,...fields},step+'_post');if(!response.ok)throw Error('post');
-          const data=await response.json(),row=data.data?.['create'+singular];if(row?.id!==id){record(step+'_shape',response.status);throw Error('shape');}return id;
+          const data=await response.json(),row=data.data?.['create'+singular];if(row?.id!==id){record(step+'_shape',response.status);throw Error('shape');}
+          if(!matches)return id;
         }catch{
           // Reconcile ambiguous/lost responses and concurrent creates. Never repeat a POST blindly.
-          const recovered=await get(object,singular.toLowerCase().replace('notetarget','noteTarget'),id,step);if(recovered)return recovered.id;throw Error('create');
         }
+        // Read back protected records even after HTTP success: an ID alone proves no ownership/content.
+        const recovered=await get(object,key,id,step);if(recovered)return accept(recovered);throw Error('create');
       }
       async function resolvePerson(){
         const canonical=await personId(lead.e164);const existing=await get('people','person',canonical,'person');
@@ -98,12 +103,22 @@ export function createHandler({fetchImpl=(...args)=>fetch(...args),now=()=>Date.
         }
         record('person_phone_incomplete',0);throw Error('lookup_incomplete');
       }
+      // A unique note ID reserves the normalized payload atomically before any person lookup/write.
+      // Use the existing markdown field; legacy notes without this binding fail closed, never overwritten.
+      const markdown=noteBody(lead,url.origin)+'\n\nFingerprint SHA-256 (v1): '+fingerprint;
+      job.note = await ensure('notes','Note',await stableId('note',lead.submissionId),{title:'Contato pelo site Nexus',bodyV2:{markdown}},'note',row=>row.bodyV2?.markdown===markdown);
       job.person ||= await resolvePerson();
-      job.note ||= await ensure('notes','Note',await stableId('note',lead.submissionId),{title:'Contato pelo site Nexus',bodyV2:{markdown:noteBody(lead,url.origin)}},'note');
-      job.target ||= await ensure('noteTargets','NoteTarget',await stableId('target',lead.submissionId),{noteId:job.note,targetPersonId:job.person},'link');
+      job.target = await ensure('noteTargets','NoteTarget',await stableId('target',lead.submissionId),{noteId:job.note,targetPersonId:job.person},'link',row=>row.noteId===job.note&&row.targetPersonId===job.person);
       job.complete=true;
     })();
-    try{await job.promise;return json(201,{ok:true,submissionId:lead.submissionId});}catch{return fail(502,'upstream');}finally{job.promise=null;}
+    try{await job.promise;return json(201,{ok:true,submissionId:lead.submissionId});}catch(error){
+      if(error instanceof SubmissionConflict){
+        // A rejected candidate must not retain a local binding that blocks the durable owner's retry.
+        if(jobs.get(lead.submissionId)===job)jobs.delete(lead.submissionId);
+        return fail(409,'submission_changed');
+      }
+      return fail(502,'upstream');
+    }finally{job.promise=null;}
   }
   return async(request,env)=>{try{return await process(request,env);}catch{return fail(500,'request');}};
 }
