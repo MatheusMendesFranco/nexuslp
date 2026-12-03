@@ -163,3 +163,17 @@
 /* Keep the hero label clear of the fixed header veil (160px fade). */
 .nx-v11-copy .nx-section.nx-hero { padding-top:calc(164px + env(safe-area-inset-top,0px)); }
 @media(max-width:540px) { .nx-v11-copy .nx-section.nx-hero { padding-top:calc(156px + env(safe-area-inset-top,0px)); } }
+/* Studies: shared rows so number, company, context and source line up across the three cards. */
+.nx-v11-studies { grid-template-rows:repeat(6,auto); }
+.nx-v11-studies > .nx-v11-study { display:grid; grid-template-rows:subgrid; grid-row:span 6; row-gap:0; align-content:start; }
+.nx-v11-studies .nx-study-heading { min-height:0; }
+.nx-v11-studies .nx-study-company { align-self:end; }
+@media(max-width:860px) { .nx-v11-studies { grid-template-rows:none; } .nx-v11-studies > .nx-v11-study { grid-template-rows:none; grid-row:auto; } }
+/* Simulator peek: phones only, while the controls are on screen and the results panel is not. */
+.nx-sim-peek { display:none; }
+@media(max-width:860px) {
+ .nx-sim-peek { position:fixed; left:16px; right:16px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:40; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 1rem; border:1px solid rgba(var(--nx-positive-rgb),.45); border-radius:12px; background:var(--nx-surface); box-shadow:0 12px 32px rgba(var(--nx-shadow-rgb),.28); font-size:.8125rem; line-height:1.3; color:var(--nx-muted); opacity:0; transform:translateY(calc(100% + 16px)); pointer-events:none; transition:opacity .2s var(--ease-out),transform .2s var(--ease-out); }
+ .nx-sim-peek.is-visible { opacity:1; transform:none; }
+ .nx-sim-peek .nx-revenue { font-size:1.375rem; font-weight:500; color:var(--nx-positive); font-variant-numeric:tabular-nums; white-space:nowrap; text-shadow:0 0 18px rgba(var(--nx-positive-rgb),.22); }
+}
+@media(prefers-reduced-motion:reduce) { .nx-sim-peek { transition:none; } .nx-sim-peek .nx-revenue { text-shadow:none; } }

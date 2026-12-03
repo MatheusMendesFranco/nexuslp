@@ -57,3 +57,6 @@ for(const form of forms)form.addEventListener('submit',async event=>{
 });
 render();
 for(const form of forms)form.querySelector('button[type="submit"]').disabled=false;
+
+// Mobile: keep the monthly revenue in view while the controls are on screen and the results panel is not.
+{const peek=document.querySelector("[data-sim-peek]"),controls=document.querySelector(".nx-sim-controls"),results=document.querySelector(".nx-sim-results");if(peek&&controls&&results&&"IntersectionObserver" in window){let c=false,r=false;const sync=()=>peek.classList.toggle("is-visible",c&&!r);new IntersectionObserver(es=>{for(const e of es)c=e.isIntersecting;sync();}).observe(controls);new IntersectionObserver(es=>{for(const e of es)r=e.isIntersecting;sync();}).observe(results);}}
