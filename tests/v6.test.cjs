@@ -80,7 +80,7 @@ test('V11: home replaces retired offers with approved commercial sections',()=>{
 });
 
 test('V8.2: method and prospect rails keep flips exclusive, keyboard focus and narrative',()=>{
- for(const file of ['index.html','linha-de-frente/index.html']){
+ for(const file of ['linha-de-frente/index.html']){
   const env=app({},file),doc=env.document,rail=doc.querySelector('[data-exclusive-flips]'),buttons=rail.querySelectorAll('[data-flip]');
   for(const button of buttons){
    if(button.getAttribute('aria-expanded')==='true')button.click();
@@ -289,10 +289,12 @@ test('Product views observed before consent are sent once after the respective o
  env.document.querySelector('[data-consent="accept"]').click();
  assert.equal(env.window.dataLayer.filter(e=>e.event==='product_view').length,count);
 });
-test('Pain selection changes narrative, panel, selection and announcement',()=>{
+test('V11.1: static pain cards expose descriptions without selection or pain events',()=>{
  const env=app({storage:saved(true,false)}),doc=env.document;
- for(const id of ['atendimento','retorno','informacao']){const button=doc.querySelector(`[data-pain="${id}"]`);button.click();assert.equal(doc.querySelector(`[data-pain-panel="${id}"]`).hidden,false);assert.equal(button.getAttribute('aria-expanded'),'true');assert.ok(doc.querySelector('[data-pain-status]').textContent);button.click();assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.querySelector(`[data-pain-panel="${id}"]`).hidden,true);}
- assert.equal(env.window.dataLayer.filter(e=>e.event==='pain_select').length,3);
+ const cards=doc.querySelectorAll('#dores .nx-static-card');assert.equal(cards.length,3);
+ assert.equal(doc.querySelectorAll('[data-pain], [data-pain-panel], [data-pain-status]').length,0);
+ for(const card of cards){assert.ok(card.querySelector('h3').textContent);assert.ok(card.querySelector('.nx-card-copy').textContent.length>30);assert.equal(card.querySelectorAll('button,[hidden]').length,0);card.click();}
+ assert.equal((env.window.dataLayer||[]).filter(e=>e.event==='pain_select').length,0);
 });
 test('LF has 8 editorial steps, optional follow-up branch and meeting; BD has 4 scenarios',()=>{
  const env=app({storage:saved(true,false)},'linha-de-frente/index.html'),doc=env.document;
@@ -329,12 +331,12 @@ test('All historical formations run independently; pointer, menu focus and dynam
  }
  const env=app({width:1440},'index.html',true),doc=env.document;
  env.flush(70);env.event('pointermove',{pointerType:'mouse',clientX:100,clientY:200});env.flush(30);assert.equal(env.window.NEXUS_DEBUG.ptr.on,true);
- doc.querySelector('[data-pain="atendimento"]').click();env.flush(50);assert.equal(doc.querySelector('#dores').dataset.formation,'desk');
+ assert.equal(doc.querySelectorAll('[data-flip]').length,0);assert.equal(doc.querySelector('#dores').querySelectorAll('.nx-static-card').length,3);env.flush(50);
  const button=doc.querySelector('.nx-menu-btn');button.click();assert.equal(doc.querySelector('#menu').inert,false);assert.equal(doc.activeElement,doc.querySelector('#menu a'));
  env.event('keydown',{key:'Escape'});assert.equal(doc.activeElement,button);assert.equal(doc.querySelector('#menu').inert,true);
 });
 test('V7: card groups use native buttons, keyboard toggles and readable controlled backs',()=>{
- const expected=[['index.html',13],['linha-de-frente/index.html',7],['balcao-digital/index.html',8]];
+ const expected=[['index.html',0],['linha-de-frente/index.html',7],['balcao-digital/index.html',8]];
  for(const [file,count] of expected){const env=app({},file),doc=env.document,cards=doc.querySelectorAll('[data-flip]');assert.equal(cards.length,count);
   for(const button of cards){assert.equal(button.tagName,'BUTTON');const panel=doc.querySelector('#'+button.getAttribute('aria-controls'));assert.ok(panel.textContent.trim().length>20);if(button.getAttribute('aria-expanded')==='true')button.click();assert.equal(panel.hidden,true);
    button.focus();button.pressKey('Enter');assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(panel.hidden,false);assert.equal(doc.activeElement,button);
@@ -384,10 +386,10 @@ test('Polimento 3: consultation lists four current values with one active state 
  env.advanceTime(420);assert.equal(list.querySelector('[aria-current="step"] span').textContent,'Próximo passo');assert.match(list.textContent,/Condição ausente na base/);
 });
 test('V8: UI-field bridge safely degrades and node feedback settles without connectors',()=>{
- for(const options of [{noCanvas:true},{reduced:true}]){const env=app(options,'index.html',true);const button=env.document.querySelector('[data-flip]');assert.equal(env.window.NEXUS.field.pulse(button),false);button.click();assert.equal(button.getAttribute('aria-expanded'),'true');}
+ for(const options of [{noCanvas:true},{reduced:true}]){const env=app(options,'index.html',true);const cta=env.document.querySelector('[data-sim-cta]');assert.equal(env.window.NEXUS.field.pulse(cta),false);cta.click();assert.equal(cta.getAttribute('href'),'#form-final');}
  const env=app({width:1440},'index.html',true);env.flush(160);assert.equal(env.window.NEXUS_DEBUG.idle,true);
- assert.equal(env.window.NEXUS.field.pulse(null),false);assert.equal(env.window.NEXUS.field.pulse(env.document.querySelector('[data-flip]')),true);env.flush(90);assert.equal(env.window.NEXUS_DEBUG.idle,true);assert.ok([...env.window.NEXUS_DEBUG.X,...env.window.NEXUS_DEBUG.Y].every(Number.isFinite));
- const missing=environment(markup('index.html').replace(/<canvas[^>]*><\/canvas>/,''));for(const name of ['whatsapp','consent','track','content','experience','interactions'])missing.run(source(name));const card=missing.document.querySelector('[data-flip]');assert.equal(missing.window.NEXUS.field.pulse(card),false);card.pressKey('Enter');assert.equal(card.getAttribute('aria-expanded'),'true');
+ assert.equal(env.window.NEXUS.field.pulse(null),false);assert.equal(env.window.NEXUS.field.pulse(env.document.querySelector('[data-sim-cta]')),true);env.flush(90);assert.equal(env.window.NEXUS_DEBUG.idle,true);assert.ok([...env.window.NEXUS_DEBUG.X,...env.window.NEXUS_DEBUG.Y].every(Number.isFinite));
+ const missing=environment(markup('index.html').replace(/<canvas[^>]*><\/canvas>/,''));for(const name of ['whatsapp','consent','track','content','experience','interactions'])missing.run(source(name));const cta=missing.document.querySelector('[data-sim-cta]');assert.equal(missing.window.NEXUS.field.pulse(cta),false);cta.click();assert.equal(cta.getAttribute('href'),'#form-final');
 });
 test('V8: pointer, focus, selection and component feedback add no lines or expanding rings',()=>{
  const html='<html><head></head><body><canvas id="narrative-canvas"></canvas><section data-scene="isolated" data-formation="unknown" data-flow><div class="nx-scene-content"><button id="target" class="nx-cta">Detalhes</button></div></section></body></html>';
