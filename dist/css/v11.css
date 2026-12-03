@@ -138,3 +138,28 @@
  .nx-v11-copy .nx-footer nav { grid-template-columns:minmax(0,1fr); }
 }
 @media(prefers-reduced-motion:reduce) { .nx-sim-bar span { transition:none; } .nx-sim-results .nx-revenue { text-shadow:none; } }
+/* V11.1 review (Estrategista 07): one left axis, legible hero label, quiet separators, text over the live background. */
+.nx-v11-copy .nx-hero .nx-scene-content,.nx-v11-copy .nx-final .nx-scene-content { text-align:left; }
+.nx-v11-copy .nx-hero .nx-display,.nx-v11-copy .nx-hero .nx-body,.nx-v11-copy .nx-final .nx-h2,.nx-v11-copy .nx-final .nx-body { margin-inline:0; }
+.nx-v11-copy .nx-hero .nx-eyebrow { justify-content:flex-start; color:var(--nx-label-text); font-size:.875rem; }
+.nx-trust-chips { font-size:0; }
+.nx-trust-chips > span { font-size:.875rem; color:var(--nx-text); }
+.nx-sim-legend { gap:.375rem 1.25rem; }
+.nx-sim-legend > [aria-hidden="true"] { display:none; }
+.nx-v11-copy .nx-scene-content :is(h2:not(:has(.nx-gradient-stack)),h3,p:not(.nx-eyebrow),li,dt,dd,summary,label) { text-shadow:0 0 14px rgba(var(--nx-void-rgb),.9),0 0 3px rgba(var(--nx-void-rgb),.85); }
+.nx-v11-copy .nx-scene-content :is(.nx-static-card,.nx-v11-study,.nx-lead-form,.nx-sim-results) :is(h2,h3,p,dt,dd,label) { text-shadow:none; }
+.nx-v11-copy .nx-sim-results .nx-revenue { text-shadow:0 0 28px rgba(var(--nx-positive-rgb),.22); }
+.nx-card-copy { font-size:1.0625rem; color:var(--nx-text); opacity:.86; }
+.nx-v11-copy #diferencial .nx-difference-intro > p { margin-top:0; color:var(--nx-text); opacity:.86; font-size:1.125rem; line-height:1.7; }
+.nx-responsibility-pair p { min-height:8.75rem; }
+.nx-difference-close { padding-top:1rem; }
+.nx-v11-copy .nx-faq details { padding-block:1rem; }
+@media(max-width:540px) {
+ .nx-trust-chips { flex-direction:column; align-items:stretch; }
+ .nx-trust-chips > span { font-size:.8125rem; }
+ .nx-responsibility-pair p { min-height:0; }
+}
+@media(prefers-reduced-motion:reduce) { .nx-v11-copy .nx-sim-results .nx-revenue { text-shadow:none; } }
+/* Keep the hero label clear of the fixed header veil (160px fade). */
+.nx-v11-copy .nx-section.nx-hero { padding-top:calc(164px + env(safe-area-inset-top,0px)); }
+@media(max-width:540px) { .nx-v11-copy .nx-section.nx-hero { padding-top:calc(156px + env(safe-area-inset-top,0px)); } }
