@@ -68,3 +68,5 @@
 .nx-sim-error { grid-column:1/-1; font-size:14px; color:var(--nx-text); }
 .nx-sim-error:empty { display:none; }
 .nx-lead-form input::placeholder { color:var(--nx-muted); opacity:1; }
+
+.nx-study-source{font-size:var(--text-nav);color:var(--nx-muted);margin-block:0 0.75rem;}

@@ -18,3 +18,6 @@ export function parseNumber(value) {
   if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(text))return NaN;
   return Number(text.replace(/\./g,'').replace(',','.'));
 }
+
+// Displayed annual amount always equals twelve displayed monthly amounts. CRM retains precision.
+export function displaySimulation(result){const monthly=Math.round(result.monthly);return {...result,neglected:Math.round(result.neglected),monthly,annual:monthly*12};}
