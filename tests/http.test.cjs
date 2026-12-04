@@ -12,6 +12,6 @@ test('HTTP serves all 4 routes and every referenced asset from dist root',async(
   }
   for(const asset of assets){const response=await fetch(base+asset);assert.equal(response.status,200,asset);assert.ok((await response.arrayBuffer()).byteLength>0);}
   assert.equal((await fetch(base+'/inexistente/')).status,404);
-  assert.equal((await fetch(base+'/linha-de-frente',{redirect:'manual'})).status,302);
+  assert.equal((await fetch(base+'/linha-de-frente',{redirect:'manual'})).status,301);
  }finally{await new Promise(resolve=>server.close(resolve));}
 });

@@ -5,7 +5,7 @@ test('R2: production name confirmed, stable compatibility date, explicit exposur
 });
 test('R2: privacy pending decisions are comments only, data row has two cells and notices identify operators',()=>{
  const raw=fs.readFileSync('dist/privacidade/index.html','utf8'),visible=raw.replace(/<!--[\s\S]*?-->/g,'');
- assert.doesNotMatch(visible,/\[ADV\]|\[definir/i);assert.match(raw,/<!--[\s\S]*\[definir prazo de retenção[\s\S]*\[definir base legal/);
+ assert.doesNotMatch(visible,/\[ADV\]|\[definir/i);assert.doesNotMatch(raw,/\[ADV\]|\[definir/i);assert.match(visible,/id="formulario-site"[\s\S]*Base legal\.[\s\S]*art\. 7º, V[\s\S]*Prazo\.[\s\S]*24 meses/);
  const row=visible.match(/<tr><th scope="row">Formulário de contato do site e simulação vinculada<\/th>(.*?)<\/tr>/s)[0];assert.equal((row.match(/<t[hd][ >]/g)||[]).length,2);for(const word of ['Nome','e-mail','WhatsApp','UTM','valores informados'])assert.ok(row.includes(word));
  assert.match(visible,/Cloudflare Turnstile/);assert.match(visible,/operadora/);
  const d=environment(fs.readFileSync('dist/index.html','utf8')).document;for(const p of d.querySelectorAll('.nx-form-notice'))assert.match(p.textContent,/se você usou o simulador, os valores informados/);

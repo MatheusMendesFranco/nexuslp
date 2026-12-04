@@ -205,6 +205,6 @@ test('Worker: Turnstile gated by env; server refuses missing/foreign token even 
  const bad=handler(createHandler,mock,{fetchImpl:async()=>Response.json({success:true,hostname:'other.example'})});assert.equal((await bad(req(input({turnstileToken:'token'})),enabled)).status,400);
 });
 
-test('Worker/assets: temporary 302 prefix redirects, other assets delegated, unknown API is never HTML',async()=>{
- const {createHandler}=await load(),h=createHandler({log:()=>{}});for(const route of ['/linha-de-frente','/linha-de-frente/','/linha-de-frente/demo','/balcao-digital?x=1','/balcao-digital/old']){const r=await h(new Request('https://nexusfluxo.com'+route),env);assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/');}assert.equal(await (await h(new Request('https://nexusfluxo.com/privacidade/'),env)).text(),'asset');assert.equal((await h(new Request('https://nexusfluxo.com/api/unknown'),env)).status,404);
+test('Worker/assets: permanent 301 prefix redirects, other assets delegated, unknown API is never HTML',async()=>{
+ const {createHandler}=await load(),h=createHandler({log:()=>{}});for(const route of ['/linha-de-frente','/linha-de-frente/','/linha-de-frente/demo','/balcao-digital?x=1','/balcao-digital/old']){const r=await h(new Request('https://nexusfluxo.com'+route),env);assert.equal(r.status,301);assert.equal(r.headers.get('location'),'/');}assert.equal(await (await h(new Request('https://nexusfluxo.com/privacidade/'),env)).text(),'asset');assert.equal((await h(new Request('https://nexusfluxo.com/api/unknown'),env)).status,404);
 });

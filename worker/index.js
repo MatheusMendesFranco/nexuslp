@@ -44,7 +44,7 @@ export function createHandler({fetchImpl=(...args)=>fetch(...args),now=()=>Date.
   function prune(map,ttl,max){for(const [key,row] of map)if(now()-row.at>ttl)map.delete(key);return map.size<max;}
   async function process(request,env) {
     const url=new URL(request.url);
-    if(url.pathname.startsWith('/linha-de-frente')||url.pathname.startsWith('/balcao-digital'))return new Response(null,{status:302,headers:{location:'/'}});
+    if(url.pathname.startsWith('/linha-de-frente')||url.pathname.startsWith('/balcao-digital'))return new Response(null,{status:301,headers:{location:'/'}});
     if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
     if(url.pathname==='/api/lead-config'&&request.method==='GET')return json(200,{turnstileEnabled:!!env.TURNSTILE_SECRET,siteKey:env.TURNSTILE_SECRET?String(env.TURNSTILE_SITE_KEY||''):''});
     if(url.pathname!=='/api/lead')return fail(404,'route');
