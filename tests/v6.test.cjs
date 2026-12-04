@@ -307,7 +307,7 @@ test('LF has 8 editorial steps, optional follow-up branch and meeting; BD has 4 
 });
 test('V11: two forms replace short home demos without removing archived product interactions',()=>{
  const doc=app({width:390}).document;assert.equal(doc.querySelectorAll('[data-demo-panel],[data-demo-tab]').length,0);
- assert.equal(doc.querySelectorAll('[data-sim-range]').length,4);assert.equal(doc.querySelectorAll('[data-lead-form]').length,2);
+ assert.equal(doc.querySelectorAll('[data-sim-choice]').length,9);assert.equal(doc.querySelectorAll('[data-lead-form]').length,2);
 });
 
 test('Engine on all pages at 8 widths: finite coordinates, scroll, reverse, idle and mobile buffer',()=>{

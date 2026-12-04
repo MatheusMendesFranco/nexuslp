@@ -155,7 +155,7 @@ test('V10.2: light text pairs, states and every sampled CTA segment meet WCAG AA
   const stops=[...lightVariables['--nx-'+name].matchAll(/#[\da-f]{6}/gi)].map(m=>rgb(m[0]));assert.ok(stops.length>=2);
   let minimum=Infinity;
   for(let j=1;j<stops.length;j++)for(let i=0;i<=1000;i++){
-   const bg=stops[j-1].map((v,k)=>v+(stops[j][k]-v)*i/1000);minimum=Math.min(minimum,assertAA(color('ink-on-cta'),bg,name+' '+j+':'+i));
+   const bg=stops[j-1].map((v,k)=>v+(stops[j][k]-v)*i/1000);minimum=Math.min(minimum,assertAA(color(name==='cta-gradient'?'ink-on-cta':'ink-on-product-cta'),bg,name+' '+j+':'+i));
   }
   minima[name]=minimum;
  }

@@ -135,6 +135,9 @@
   --nx-cyan: #20D6E7;
   --nx-violet: #8B5CF6;
   --nx-positive: #2DD881;
+  --nx-danger: #FF8A80;
+  --nx-danger-rgb: 255,138,128;
+  --nx-ink-on-product-cta: #02040A;
 
   /* V8: product accents; text variants meet WCAG AA on Nexus Void. */
   --nx-lf-a: #20D6E7;
@@ -217,6 +220,8 @@
     --nx-blue: #2563EB;
     --nx-violet: #6D40E0;
     --nx-positive: #0A7A4B;
+  --nx-danger: #B42318;
+  --nx-danger-rgb: 180,35,24;
     --nx-ice: #0E7490;
     --nx-void-rgb: 243,246,251;
     --nx-void-soft-rgb: 233,239,248;
@@ -261,9 +266,11 @@
     --nx-on-selection: #0B1220;
     --nx-header-bg: var(--nx-glass);
     --nx-header-border: var(--nx-border);
-    --nx-on-cta: #02040A;
-    --nx-cta-gradient: linear-gradient(115deg,#20D6E7,#2F7BFF);
-    --nx-cta-border: rgba(0,103,122,.35);
+    --nx-on-cta: var(--nx-white);
+  --nx-ink-on-cta: var(--nx-white);
+  --nx-cta-focus: var(--nx-text);
+    --nx-cta-gradient: linear-gradient(115deg,#0E7490,#1D4FD0);
+    --nx-cta-border: rgba(var(--nx-text-rgb),.18);
     --nx-cta-shadow: 0 8px 22px -8px rgba(37,99,235,.5);
     --nx-lf-cta-gradient: linear-gradient(115deg,#20D6E7,#2F7BFF);
     --nx-bd-cta-gradient: linear-gradient(115deg,#3B82F6,#7C5CF0);
@@ -322,6 +329,8 @@
   --nx-blue: #2563EB;
   --nx-violet: #6D40E0;
   --nx-positive: #0A7A4B;
+  --nx-danger: #B42318;
+  --nx-danger-rgb: 180,35,24;
   --nx-ice: #0E7490;
   --nx-void-rgb: 243,246,251;
   --nx-void-soft-rgb: 233,239,248;
@@ -366,9 +375,11 @@
   --nx-on-selection: #0B1220;
   --nx-header-bg: var(--nx-glass);
   --nx-header-border: var(--nx-border);
-  --nx-on-cta: #02040A;
-  --nx-cta-gradient: linear-gradient(115deg,#20D6E7,#2F7BFF);
-  --nx-cta-border: rgba(0,103,122,.35);
+  --nx-on-cta: var(--nx-white);
+  --nx-ink-on-cta: var(--nx-white);
+  --nx-cta-focus: var(--nx-text);
+  --nx-cta-gradient: linear-gradient(115deg,#0E7490,#1D4FD0);
+  --nx-cta-border: rgba(var(--nx-text-rgb),.18);
   --nx-cta-shadow: 0 8px 22px -8px rgba(37,99,235,.5);
   --nx-lf-cta-gradient: linear-gradient(115deg,#20D6E7,#2F7BFF);
   --nx-bd-cta-gradient: linear-gradient(115deg,#3B82F6,#7C5CF0);

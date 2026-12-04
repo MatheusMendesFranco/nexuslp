@@ -15,10 +15,9 @@ test('R2: every study has market/source badge and measured period, authorized co
  for(const [id,period] of [['study-2','nov/2025–fev/2026'],['study-6','jan–out/2025'],['study-10','abr/2024–abr/2025']]){const card=d.querySelector('#'+id);assert.ok(card.textContent.includes(period));assert.match(card.textContent,/Fonte: Meta/);}
  assert.match(d.querySelector('#study-2').textContent,/retorno sobre o investimento 10,7 vezes maior/);assert.match(d.querySelector('#study-6').textContent,/\(ano a ano\)/);
 });
-test('R2: practical slider scales retain broad manual limits',()=>{
+test('R2: simple choices retain four hidden fields and fixed conversion in both forms',()=>{
  const d=environment(fs.readFileSync('dist/index.html','utf8')).document;
- for(const [key,min,max,step] of [['leads',1,5000,1],['ticket',10,50000,10],['neglect',0,100,1],['conversion',0,100,1]]){const range=d.querySelector(`[data-sim-range="${key}"]`);for(const [attr,value] of Object.entries({min,max,step}))assert.equal(range.getAttribute(attr),String(value));}
- assert.match(d.querySelector('#simulador').textContent,/100\.000/);assert.match(d.querySelector('#simulador').textContent,/1\.000\.000/);
+ for(const form of d.querySelectorAll('[data-lead-form]'))for(const [key,value] of Object.entries({leads:250,neglect:30,conversion:10,ticket:2000,used:false}))assert.equal(form.querySelector('[name="sim_'+key+'"]').getAttribute('value'),String(value));
 });
 test('R2: unchanged retries preserve ID; corrected name/email/phone or simulation rotate ID',async()=>{
  const {attempt}=await import('../dist/js/form-utils.mjs');const payload={name:'Pessoa',email:'first@example.org',phone:'21999999900',simulation:null};let n=0;const uuid=()=>String(++n),first=attempt(null,payload,uuid);assert.equal(first.id,'1');assert.equal(attempt(first,{...payload},uuid).id,'1');

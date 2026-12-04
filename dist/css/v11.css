@@ -41,7 +41,7 @@
 .nx-lead-form [data-turnstile] { margin-top:1rem; }
 .nx-lead-form button:disabled { cursor:default; opacity:.7; }
 .nx-lead-form[aria-busy="true"] button:disabled { cursor:wait; }
-.nx-lead-form input::placeholder { color:var(--nx-muted); opacity:1; }
+.nx-lead-form input::placeholder { color:var(--nx-dim); opacity:1; }
 /* Read the process as a continuous sequence, without hidden backs. */
 .nx-timeline { position:relative; gap:2.5rem; margin-top:3rem; }
 .nx-timeline::before { content:""; position:absolute; top:22px; left:22px; right:22px; height:1px; background:var(--nx-border-strong); }
@@ -53,8 +53,8 @@
 .nx-v11-study { display:flex; flex-direction:column; }
 .nx-study-source { margin:0 0 2rem; font-size:.875rem; line-height:1.5; color:var(--nx-muted); }
 .nx-v11-study .nx-study-heading { display:flex; flex-direction:column; gap:.875rem; min-height:10.5rem; }
-.nx-study-number { order:-1; display:block; font-size:clamp(2.75rem,4.6vw,4.25rem); line-height:1.05; color:var(--nx-text); letter-spacing:-.05em; }
-.nx-study-number small { font-size:1.125rem; line-height:1.4; letter-spacing:-.01em; }
+.nx-study-number { order:-1; display:block; font-size:clamp(2.75rem,4.6vw,4.25rem); line-height:1.05; font-weight:500; color:var(--nx-text); letter-spacing:-.05em; }
+.nx-study-number small { font-weight:400; color:var(--nx-muted); font-size:1.125rem; line-height:1.4; letter-spacing:-.01em; }
 .nx-study-metric { display:block; font-size:1.125rem; line-height:1.5; color:var(--nx-muted); letter-spacing:0; }
 .nx-study-company { margin:1.5rem 0 0; font-size:1.25rem; font-weight:500; }
 .nx-v11-study .nx-card-copy { flex:1; }
@@ -65,18 +65,20 @@
 /* Calculator: controls then one results/action panel. Existing success tokens meet both themes. */
 .nx-v11-simulator { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); align-items:start; margin-top:var(--layout-content-gap); }
 .nx-sim-controls { min-width:0; }
-.nx-sim-field { display:grid; grid-template-columns:minmax(0,1fr) 125px; gap:.5rem 1rem; align-items:center; padding-block:1.25rem; border-bottom:1px solid rgba(var(--nx-border-rgb),.4); }
-.nx-sim-field:first-child { padding-top:0; }
-.nx-sim-field label { font-size:1rem; }
-.nx-sim-field input[type="text"] { min-width:0; width:100%; padding:10px 12px; min-height:44px; text-align:right; border:1px solid var(--nx-border-strong); border-radius:6px; color:var(--nx-text); background:var(--nx-surface); font:inherit; font-variant-numeric:tabular-nums; }
-.nx-sim-field input[type="range"] { grid-column:1/-1; width:100%; min-height:44px; accent-color:var(--nx-cyan); }
-.nx-sim-field .nx-micro { grid-column:1/-1; margin:0; }
-.nx-sim-error { grid-column:1/-1; font-size:.875rem; color:var(--nx-text); }
-.nx-sim-error:empty { display:none; }
+.nx-sim-field { min-width:0; margin:0; padding:1.25rem 0; border:0; border-bottom:1px solid rgba(var(--nx-border-rgb),.4); }
+.nx-sim-field legend { float:left; width:100%; padding:0; margin:0 0 .75rem; font-size:1rem; line-height:1.5; }
+.nx-sim-options { clear:both; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.nx-sim-choice { display:flex; align-items:center; gap:.5rem; min-width:0; min-height:44px; padding:.625rem; border:1px solid var(--nx-border-strong); border-radius:6px; background:var(--nx-surface); color:var(--nx-text); font-size:.875rem; line-height:1.4; cursor:pointer; }
+.nx-sim-choice input { flex:none; width:16px; height:16px; margin:0; accent-color:var(--nx-cyan); }
+.nx-sim-choice:has(input:checked) { border-color:var(--nx-cyan); background:var(--nx-surface-2); font-weight:600; }
+.nx-sim-choice:has(input:focus-visible) { outline:2px solid var(--nx-focus); outline-offset:3px; }
+.nx-sim-field .nx-micro { margin:.75rem 0 0; }
+.nx-sim-assumption { margin-top:1rem; }
+@media(max-width:480px) { .nx-sim-options { grid-template-columns:minmax(0,1fr); } }
 .nx-sim-results { min-width:0; border:1px solid var(--nx-border-strong); border-radius:12px; padding:clamp(1.25rem,2.5vw,2rem); background:var(--nx-surface); }
 .nx-sim-kicker { margin:0 0 1.5rem; font-size:1rem; line-height:1.5; font-weight:500; }
 .nx-sim-bar { height:14px; border:1px solid var(--nx-border-strong); border-radius:6px; overflow:hidden; background:var(--nx-surface-2); }
-.nx-sim-bar span { display:block; height:100%; width:85%; background:var(--nx-positive); border-right:2px solid var(--nx-text); transition:width .2s var(--ease-out); }
+.nx-sim-bar span { display:block; height:100%; width:70%; background:var(--nx-positive); border-right:2px solid var(--nx-text); transition:width .2s var(--ease-out); }
 .nx-sim-legend { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.75rem 0 0; font-size:.875rem; color:var(--nx-muted); }
 .nx-sim-legend [data-sim-followed-label]::before,.nx-sim-legend [data-sim-neglected-label]::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; border:1px solid var(--nx-muted); background:var(--nx-surface-2); }
 .nx-sim-legend [data-sim-followed-label]::before { background:var(--nx-positive); border-color:var(--nx-positive); }
@@ -129,7 +131,6 @@
  .nx-v11-cards--two,.nx-v11-benefits,.nx-responsibility-pair,.nx-v11-copy .nx-footer { grid-template-columns:minmax(0,1fr); }
  .nx-static-card { padding:1.5rem; }
  .nx-v11-copy .nx-header-actions { gap:.625rem; }
- .nx-sim-field { grid-template-columns:minmax(0,1fr) 100px; }
  .nx-v11-copy .nx-hero .nx-display { font-size:2.375rem; }
  .nx-responsibility-pair p { padding:1.5rem 0; }
  .nx-responsibility-pair p + p { border-left:0; border-top:1px solid rgba(var(--nx-border-rgb),.35); padding:1.5rem; }
@@ -177,3 +178,19 @@
  .nx-sim-peek .nx-revenue { font-size:1.375rem; font-weight:500; color:var(--nx-positive); font-variant-numeric:tabular-nums; white-space:nowrap; text-shadow:0 0 18px rgba(var(--nx-positive-rgb),.22); }
 }
 @media(prefers-reduced-motion:reduce) { .nx-sim-peek { transition:none; } .nx-sim-peek .nx-revenue { text-shadow:none; } }
+
+/* Launch audit: semantic feedback, mobile text and light CTA focus. */
+.nx-form-status[data-state="error"] { color:var(--nx-danger); font-weight:500; }
+.nx-form-status[data-state="error"]:not(:empty)::before { content:"!"; display:inline-grid; place-items:center; width:1.15em; height:1.15em; margin-right:.5em; border:1.5px solid currentColor; border-radius:50%; font-size:.8em; font-weight:700; line-height:1; }
+.nx-form-status[data-state="success"] { color:var(--nx-positive); font-weight:500; }
+.nx-form-status[data-state="success"]:not(:empty)::before { content:"\2713"; margin-right:.5em; font-weight:700; }
+.nx-form-status[data-state="busy"] { color:var(--nx-muted); }
+.nx-lead-form input:not([type="hidden"]):user-invalid { border-color:var(--nx-danger); box-shadow:0 0 0 1px var(--nx-danger); }
+@media(prefers-color-scheme:light) { :root:not([data-theme]) .nx-cta:not(.nx-cta--ghost):focus-visible { outline-color:var(--nx-cta-focus); } }
+:root[data-theme="light"] .nx-cta:not(.nx-cta--ghost):focus-visible { outline-color:var(--nx-cta-focus); }
+@media(max-width:540px) {
+ .nx-cta:not(.nx-cta--ghost) { font-size:1rem; letter-spacing:.01em; }
+ .nx-micro,.nx-trust-chips > span,.nx-sim-peek { font-size:.875rem; }
+ .nx-eyebrow { letter-spacing:.1em; }
+}
+@media(max-width:380px) { .nx-cta:not(.nx-cta--ghost) { font-size:.9375rem; } }

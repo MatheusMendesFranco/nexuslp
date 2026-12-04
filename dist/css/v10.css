@@ -30,7 +30,7 @@ body,.nx-header,.nx-window-bar,.nx-cookie-banner,.nx-cookie-dialog,.nx-footer,.n
 .nx-product-band .nx-product-glyph { color:var(--prod-band-signal); }
 .nx-product-band .nx-flow-track li::before { background:var(--prod-band-signal); }
 .nx-cta:not(.nx-cta--ghost) { background:var(--nx-cta-gradient); color:var(--nx-ink-on-cta); outline:1px solid var(--nx-cta-border); outline-offset:-1px; }
-body[data-product] .nx-cta:not(.nx-cta--ghost) { background:var(--prod-cta-gradient); color:var(--nx-ink-on-cta); }
+body[data-product] .nx-cta:not(.nx-cta--ghost) { background:var(--prod-cta-gradient); color:var(--nx-ink-on-product-cta); }
 .nx-cta { box-shadow:var(--nx-cta-shadow,0 0 0 1px rgba(var(--nx-highlight-rgb),.06),0 10px 34px rgba(var(--nx-blue-rgb),calc(.10 + var(--cta-glow) * .08 + var(--cta-near,0) * .08))); }
 .nx-cta--ghost { background:var(--nx-transparent); box-shadow:inset 0 0 0 1px var(--nx-border-strong); }
 .nx-flip-card { background:radial-gradient(ellipse at var(--card-x) var(--card-y),rgba(var(--nx-cyan-rgb),.07),var(--nx-transparent) 65%) padding-box,linear-gradient(var(--nx-card-front),var(--nx-card-front)) padding-box,linear-gradient(115deg,var(--prod-a),var(--prod-b)) border-box; box-shadow:var(--nx-card-shadow); }

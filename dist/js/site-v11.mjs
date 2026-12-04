@@ -1,4 +1,4 @@
-import {calculate,displaySimulation,initial,limits,parseNumber} from './opportunities.mjs';
+import {calculate,displaySimulation,initial,limits} from './opportunities.mjs';
 import {uuid,maskPhone,formClock,attempt} from './form-utils.mjs';
 import {createSubmissionController} from './lead-client.mjs';
 const number=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
@@ -14,22 +14,22 @@ function render(){const result=calculate(values);cancelAnimationFrame(animation)
  if(reduced)show(result);else animation=requestAnimationFrame(tick);
  const followed=100-values.neglect;document.querySelector('[data-sim-bar]').style.width=followed+'%';const distribution=`${number.format(followed)}% acompanhados · ${number.format(values.neglect)}% negligenciados`;
  document.querySelector('[data-sim-followed-label]').textContent=number.format(followed)+'% acompanhados';document.querySelector('[data-sim-neglected-label]').textContent=number.format(values.neglect)+'% negligenciados';document.querySelector('.nx-sim-bar').setAttribute('aria-label',distribution);
- const displayed=displaySimulation(result);const message=`Olá! Fiz a simulação da Nexus: ${number.format(values.leads)} leads/mês, ${number.format(values.neglect)}% sem acompanhamento, conversão estimada de ${number.format(values.conversion)}%, ticket de ${currency.format(values.ticket)}. Potencial bruto: ${currency.format(displayed.monthly)}/mês e ${currency.format(displayed.annual)}/ano. Quero conversar sobre minha operação.`;
+ const choice=key=>document.querySelector(`[data-sim-choice="${key}"]:checked`).nextElementSibling.textContent.replace(/^./,c=>c.toLocaleLowerCase('pt-BR'));
+ const displayed=displaySimulation(result);const message=`Olá! Fiz a simulação da Nexus: ${choice('leads')} contatos/mês, venda média ${values.ticket===10000?'':'de '}${choice('ticket').replace(/^de /,'')}, ${choice('neglect')} sem retorno. Potencial bruto: ${currency.format(displayed.monthly)}/mês e ${currency.format(displayed.annual)}/ano. Quero conversar sobre minha operação.`;
  document.querySelector('[data-sim-whatsapp]').href='https://wa.me/5521972599900?text='+encodeURIComponent(message);hidden();
 }
-for(const el of document.querySelectorAll('[data-sim-range],[data-sim-number]'))el.addEventListener('input',()=>{
- const key=el.dataset.simRange||el.dataset.simNumber;const value=el.dataset.simRange?Number(el.value):parseNumber(el.value);
- try{calculate({...values,[key]:value});}catch{el.setCustomValidity('Informe um valor dentro dos limites indicados.');el.setAttribute('aria-invalid','true');document.querySelector(`[data-sim-error="${key}"]`).textContent=`Informe um valor entre ${number.format(limits[key][0])} e ${number.format(limits[key][1])}. Os resultados mantêm o último valor válido.`;return;}
- el.setCustomValidity('');el.removeAttribute('aria-invalid');values[key]=value;used=true;
- const range=document.querySelector(`[data-sim-range="${key}"]`);const min=Number(range.min),max=Number(range.max),step=Number(range.step);range.value=String(Math.min(max,Math.max(min,min+Math.round((value-min)/step)*step)));
- if(el.dataset.simRange)document.querySelector(`[data-sim-number="${key}"]`).value=number.format(value);
- const manual=document.querySelector(`[data-sim-number="${key}"]`);manual.setCustomValidity('');manual.removeAttribute('aria-invalid');document.querySelector(`[data-sim-error="${key}"]`).textContent='';
+for(const el of document.querySelectorAll('[data-sim-choice]'))el.addEventListener('change',()=>{
+ if(!el.checked)return;
+ values[el.dataset.simChoice]=Number(el.value);used=true;
  render();clearTimeout(interactionTimer);interactionTimer=setTimeout(()=>{window.NEXUS?.track?.('simulator_interaction',{action:'change',origin:'simulator'});document.querySelector('[data-sim-live]').textContent='Faturamento bruto potencial mensal: '+currency.format(calculate(values).monthly);},600);
 });
 function focusForm(form){form.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});form.elements.name.focus({preventScroll:true});}
-document.querySelector('[data-sim-cta]').addEventListener('click',e=>{e.preventDefault();if([...document.querySelectorAll('[data-sim-number]')].some(el=>!el.reportValidity()))return;used=true;hidden();window.NEXUS?.track?.('simulator_cta',{origin:'simulator'});focusForm(document.querySelector('#form-final'));});
+document.querySelector('[data-sim-cta]').addEventListener('click',e=>{e.preventDefault();used=true;hidden();window.NEXUS?.track?.('simulator_cta',{origin:'simulator'});focusForm(document.querySelector('#form-final'));});
 document.querySelector('a[href="#form-hero"]').addEventListener('click',e=>{e.preventDefault();focusForm(document.querySelector('#form-hero'));});
-for(const form of forms)form.elements.phone.addEventListener('input',()=>{form.elements.phone.value=maskPhone(form.elements.phone.value);});
+for(const form of forms){
+ form.elements.phone.addEventListener('input',()=>{form.elements.phone.value=maskPhone(form.elements.phone.value);});
+ form.addEventListener('invalid',event=>{const status=form.querySelector('[data-form-status]');status.dataset.state='error';status.textContent=event.target.validationMessage;},true);
+}
 const controller=createSubmissionController({confirmed:(id,origin)=>window.NEXUS?.confirmLead?.(id,origin)});
 let config=null,configError=false;const tokens=new Map(),widgets=new Map();
 const configuration=fetch('/api/lead-config',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(()=>({turnstileEnabled:false,siteKey:''})).then(async c=>{
@@ -42,17 +42,17 @@ for(const form of forms)form.addEventListener('submit',async event=>{
  event.preventDefault();if(sending||finished)return;
  const status=form.querySelector('[data-form-status]'),fallback=form.querySelector('[data-form-fallback]');
  if(!form.reportValidity())return;
- if(starts.get(form)==null||Date.now()-starts.get(form)<2500){status.textContent='Aguarde um instante antes de enviar.';return;}
- sending=true;for(const f of forms){f.querySelector('button[type="submit"]').disabled=true;}form.setAttribute('aria-busy','true');status.textContent='Enviando...';fallback.hidden=true;
+ if(starts.get(form)==null||Date.now()-starts.get(form)<2500){status.dataset.state='error';status.textContent='Aguarde um instante antes de enviar.';return;}
+ sending=true;for(const f of forms){f.querySelector('button[type="submit"]').disabled=true;}form.setAttribute('aria-busy','true');status.dataset.state='busy';status.textContent='Enviando...';fallback.hidden=true;
  try{
   await configuration;if(configError||!config)throw Error();
-  if(config.turnstileEnabled&&!tokens.get(form)){status.textContent='Confirme a verificação de segurança antes de enviar.';return;}
+  if(config.turnstileEnabled&&!tokens.get(form)){status.dataset.state='error';status.textContent='Confirme a verificação de segurança antes de enviar.';return;}
   const attribution={};const query=new URLSearchParams(location.search);for(const key of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','fbclid']){if(key==='fbclid'&&!window.NEXUS?.consent?.get().marketing)continue;const v=query.get(key);if(v)attribution[key]=v.slice(0,200);}
   const payload={submissionId:form.elements.submissionId.value,startedAt:Number(form.elements.startedAt.value),name:form.elements.name.value.trim(),email:form.elements.email.value.trim(),phone:form.elements.phone.value,website:form.elements.website.value,origin:form.dataset.origin,page:location.pathname,attribution,simulation:used?{...values,used:true}:null,turnstileToken:tokens.get(form)||''};
   const next=attempt(attempts.get(form),payload);attempts.set(form,next);payload.submissionId=next.id;form.elements.submissionId.value=next.id;
   await controller.submit(payload);finished=true;
-  for(const f of forms)f.querySelector('[data-form-status]').textContent='Recebemos seu contato. Obrigado por falar com a Nexus.';
- }catch{if(widgets.has(form)){window.turnstile?.reset(widgets.get(form));tokens.delete(form);}status.textContent='Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.';fallback.hidden=false;}
+  for(const f of forms){const status=f.querySelector('[data-form-status]');status.dataset.state='success';status.textContent='Recebemos seu contato. Obrigado por falar com a Nexus.';}
+ }catch{if(widgets.has(form)){window.turnstile?.reset(widgets.get(form));tokens.delete(form);}status.dataset.state='error';status.textContent='Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.';fallback.hidden=false;}
  finally{sending=false;form.removeAttribute('aria-busy');for(const f of forms)f.querySelector('button[type="submit"]').disabled=finished;}
 });
 render();
