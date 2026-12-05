@@ -39,7 +39,7 @@ test('Worker: deterministic IDs converge with SDR phone salt; GET before POST; n
  assert.match(note.bodyV2.markdown,/mensal: R\$ 9\.000; anual: R\$ 108\.000/);assert.doesNotMatch(note.bodyV2.markdown,/999999999/);assert.match(note.bodyV2.markdown,/utm_source: `teste`/);
  assert.equal(target.noteId,note.id);assert.equal(target.targetPersonId,person.id);
  for(const write of mock.writes())assert.ok(mock.calls.slice(0,mock.calls.indexOf(write)).some(c=>c.options.method==='GET'&&c.url.includes('/'+write.body.id+'?')));
- for(const call of mock.calls){assert.equal(call.options.redirect,'error');assert.equal(new URL(call.url).origin,'https://twenty.nexusfluxo.com');assert.equal(call.options.headers['CF-Access-Client-Secret'],'synthetic-secret');assert.equal(call.options.headers.authorization,'Bearer synthetic-key');}
+ for(const call of mock.calls){assert.equal(call.options.redirect,'manual');assert.equal(new URL(call.url).origin,'https://twenty.nexusfluxo.com');assert.equal(call.options.headers['CF-Access-Client-Secret'],'synthetic-secret');assert.equal(call.options.headers.authorization,'Bearer synthetic-key');}
  assert.equal(r.headers.get('cache-control'),'no-store');
 });
 
@@ -207,4 +207,13 @@ test('Worker: Turnstile gated by env; server refuses missing/foreign token even 
 
 test('Worker/assets: permanent 301 prefix redirects, other assets delegated, unknown API is never HTML',async()=>{
  const {createHandler}=await load(),h=createHandler({log:()=>{}});for(const route of ['/linha-de-frente','/linha-de-frente/','/linha-de-frente/demo','/balcao-digital?x=1','/balcao-digital/old']){const r=await h(new Request('https://nexusfluxo.com'+route),env);assert.equal(r.status,301);assert.equal(r.headers.get('location'),'/');}assert.equal(await (await h(new Request('https://nexusfluxo.com/privacidade/'),env)).text(),'asset');assert.equal((await h(new Request('https://nexusfluxo.com/api/unknown'),env)).status,404);
+});
+
+test('Worker: segredos com espaço/quebra de linha ou prefixo Bearer viram cabeçalhos limpos; 302 do Access é registrado',async()=>{
+ const {createHandler}=await load();const logs=[],calls=[];
+ const h=createHandler({now:()=>now,log:e=>logs.push(e),fetchImpl:async(url,options)=>{calls.push(options);return new Response(null,{status:302,headers:{location:'https://nexus.cloudflareaccess.com/login'}});}});
+ const env2={...env,TWENTY_API_KEY:'  Bearer synthetic-key'+String.fromCharCode(10),CF_ACCESS_CLIENT_ID:'synthetic-id'+String.fromCharCode(13,10),CF_ACCESS_CLIENT_SECRET:' synthetic-secret ',TURNSTILE_SECRET:undefined};
+ const r=await h(req(),env2);assert.equal(r.status,502);
+ assert.equal(calls[0].headers.authorization,'Bearer synthetic-key');assert.equal(calls[0].headers['CF-Access-Client-Id'],'synthetic-id');assert.equal(calls[0].headers['CF-Access-Client-Secret'],'synthetic-secret');assert.equal(calls[0].redirect,'manual');
+ assert.ok(logs.some(e=>e.status===302),JSON.stringify(logs));
 });

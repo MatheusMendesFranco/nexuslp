@@ -66,9 +66,12 @@ export function createHandler({fetchImpl=(...args)=>fetch(...args),now=()=>Date.
     if(!job){if(!prune(jobs,600000,500))return fail(503,'capacity');job={at:now(),fingerprint,person:null,note:null,target:null,promise:null,complete:false};jobs.set(lead.submissionId,job);}
     if(job.complete)return json(200,{ok:true,submissionId:lead.submissionId});
     if(!job.promise)job.promise=(async()=>{
-      const headers={authorization:'Bearer '+env.TWENTY_API_KEY,'CF-Access-Client-Id':env.CF_ACCESS_CLIENT_ID,'CF-Access-Client-Secret':env.CF_ACCESS_CLIENT_SECRET,'content-type':'application/json'};
+      // Segredos colados no painel podem trazer espaço/quebra de linha (ou "Bearer "), o que invalida o cabeçalho.
+      const secret=v=>String(v??'').trim(),apiKey=secret(env.TWENTY_API_KEY).replace(/^Bearer\s+/i,'');
+      const headers={authorization:'Bearer '+apiKey,'CF-Access-Client-Id':secret(env.CF_ACCESS_CLIENT_ID),'CF-Access-Client-Secret':secret(env.CF_ACCESS_CLIENT_SECRET),'content-type':'application/json'};
       async function request(path,method,fields,step){
-        let response;try{response=await fetchImpl(BASE+'/rest/'+path,{method,headers,...(fields&&{body:JSON.stringify(fields)}),redirect:'error',signal:AbortSignal.timeout(8000)});}catch{record(step,0);throw Error('transport');}
+        // redirect manual: um 302 do Cloudflare Access fica registrado com o status, em vez de virar erro de transporte.
+        let response;try{response=await fetchImpl(BASE+'/rest/'+path,{method,headers,...(fields&&{body:JSON.stringify(fields)}),redirect:'manual',signal:AbortSignal.timeout(8000)});}catch(error){record(step+'_'+String(error?.name||'erro').toLowerCase().replace(/[^a-z]/g,'').slice(0,40),0);throw Error('transport');}
         if(!response.ok&&response.status!==404)record(step,response.status);return response;
       }
       async function get(object,singular,id,step){
