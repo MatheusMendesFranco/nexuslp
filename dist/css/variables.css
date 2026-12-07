@@ -136,9 +136,9 @@
   --nx-violet: #8B5CF6;
   --nx-positive: #2DD881;
   --nx-growth: #6EE7B7;
-  --nx-social-instagram: linear-gradient(135deg,#F58529,#DD2A7B,#8134AF,#515BD4);
+  --nx-social-instagram: radial-gradient(circle at 30% 107%,#FDF497 0%,#FDF497 5%,#FD5949 45%,#D6249F 60%,#285AEB 90%);
   --nx-social-linkedin: #0A66C2;
-  --nx-social-whatsapp: #25D366;
+  --nx-social-whatsapp: linear-gradient(160deg,#25D366,#128C7E);
   --nx-danger: #FF8A80;
   --nx-danger-rgb: 255,138,128;
   --nx-ink-on-product-cta: #02040A;

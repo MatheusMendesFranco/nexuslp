@@ -206,3 +206,37 @@
 @media(max-width:1100px){.nx-v11-copy .nx-nav,.nx-v11-copy .nx-v11-social{display:none}.js .nx-v11-copy .nx-menu-btn{display:inline-flex}.nx-v11-copy .nx-menu{display:flex!important}}
 @media(max-width:860px){.nx-feature-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.nx-v11-copy .nx-social-link,.nx-v11-copy .nx-social-link:is(:hover,:focus-visible,:active){transition:none;transform:none;filter:none}}
+
+/* V11.4: crisp brand buttons, Blog beside the social cluster. */
+.nx-v11-copy .nx-social-link{width:42px;height:42px;padding:0;border:0;box-shadow:inset 0 0 0 1px rgba(var(--nx-white-rgb),.16),0 6px 18px -6px rgba(var(--nx-shadow-rgb),.45)}
+.nx-v11-copy .nx-social-link svg{width:20px;height:20px;stroke:none;shape-rendering:geometricPrecision}
+.nx-v11-copy .nx-social--linkedin svg{width:18px;height:18px}
+.nx-v11-copy .nx-social-link:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px rgba(var(--nx-white-rgb),.22),0 10px 22px -8px rgba(var(--nx-shadow-rgb),.55)}
+.nx-v11-copy .nx-header-actions{gap:.625rem}
+.nx-v11-copy .nx-blog-link--header{align-self:center;min-height:42px;margin-right:.25rem;text-decoration:none}
+.nx-v11-copy .nx-blog-link:is(:hover,:focus-visible){text-decoration:none;background:rgba(var(--nx-white-rgb),.06)}
+@media(max-width:1100px){.nx-v11-copy .nx-blog-link--header{display:none}}
+
+/* V11.4: section headers centered on desktop/tablet; phones keep the left column (Estrategista 17). */
+@media(min-width:861px){
+ .nx-v11-copy :is(#o-que-fazemos,#metodo,#resultados,#ganhos,#duvidas){--layout-content-gap:3.5rem}
+ .nx-v11-copy :is(#o-que-fazemos,#metodo,#resultados,#ganhos,#duvidas) > .nx-scene-content > .nx-section-label{text-align:center;justify-content:center;max-width:none}
+ .nx-v11-copy :is(#o-que-fazemos,#metodo,#resultados,#ganhos,#duvidas) .nx-section-intro{text-align:center}
+ .nx-v11-copy :is(#o-que-fazemos,#metodo,#resultados,#ganhos,#duvidas) .nx-section-intro .nx-h2{margin-inline:auto}
+ #o-que-fazemos .nx-feature-grid{max-width:62rem;margin-inline:auto;gap:3rem clamp(2.5rem,5vw,5rem)}
+ #o-que-fazemos .nx-feature{text-align:center}
+ #o-que-fazemos .nx-feature-icon{display:block;margin-inline:auto}
+ #o-que-fazemos .nx-feature .nx-card-copy{max-width:44ch;margin:1rem auto 0}
+ #o-que-fazemos .nx-section-close{width:fit-content;max-width:60rem;margin:3rem auto 0}
+ #metodo .nx-timeline{margin-top:var(--layout-content-gap)}
+ #metodo .nx-timeline::before{left:calc((100% - 5rem)/6);right:calc((100% - 5rem)/6)}
+ #metodo .nx-timeline > li{text-align:center}
+ #metodo .nx-timeline .nx-card-index{margin-inline:auto}
+ #metodo .nx-timeline .nx-card-copy{margin-inline:auto}
+ #resultados > .nx-scene-content > .nx-body{max-width:60ch;margin-inline:auto;text-align:center}
+ #ganhos .nx-v11-benefits{max-width:72rem;margin:var(--layout-content-gap) auto 0}
+ .nx-v11-copy #duvidas .nx-faq{margin:var(--layout-content-gap) auto 0}
+ #diferencial .nx-difference-intro{align-items:center}
+ #diferencial .nx-difference-intro > p{max-width:46ch}
+ #diferencial .nx-difference-close{text-align:center}
+}

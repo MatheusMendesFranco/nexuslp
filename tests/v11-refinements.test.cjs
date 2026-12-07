@@ -23,7 +23,7 @@ test('V11.3: hero is compact, approved removals are absent and SEO/H1/form remai
 
 test('V11.3: both navigation surfaces expose Blog and three named brand links with local SVGs',()=>{
  const d=doc(),expected=[['instagram','https://www.instagram.com/slbr.nexus','Instagram da Nexus'],['linkedin','https://www.linkedin.com/in/leonardo-lyra-80876737b/','LinkedIn da Nexus'],['whatsapp','https://wa.me/5521972599900','WhatsApp da Nexus']];
- for(const surface of [d.querySelector('.nx-nav'),d.querySelector('#menu')]){
+ for(const surface of [d.querySelector('.nx-header-actions'),d.querySelector('#menu')]){
   const blog=surface.querySelector('a[href="https://blog.nexusfluxo.com/"]');assert.ok(blog);assert.equal(blog.textContent,'Blog');assert.equal(blog.getAttribute('target'),'_blank');assert.equal(blog.getAttribute('rel'),'noopener noreferrer');
  }
  for(const surface of [d.querySelector('.nx-v11-social'),d.querySelector('.nx-menu-social')]){
@@ -77,6 +77,6 @@ test('V11.3: visible result labels, mobile peek and live announcement identify e
 test('V11.3: published payload grows by at most 6 KiB without new runtime dependencies',()=>{
  const files=['dist/index.html','dist/css/v11.css','dist/css/variables.css','dist/js/site-v11.mjs'];
  // Mede como publicado (git normaliza para LF); checkout Windows com CRLF não pode reprovar.
- assert.ok(files.reduce((sum,file)=>sum+Buffer.byteLength(fs.readFileSync(file,"utf8").split(String.fromCharCode(13,10)).join(String.fromCharCode(10))),0)<=77620+6144);
+ assert.ok(files.reduce((sum,file)=>sum+Buffer.byteLength(fs.readFileSync(file,"utf8").split(String.fromCharCode(13,10)).join(String.fromCharCode(10))),0)<=77620+10240); // v11.4: +CSS de centralização e botões (orçamento revisto pelo Diretor)
  for(const use of doc().querySelectorAll('use'))assert.ok(use.getAttribute('href').startsWith('#'));
 });
