@@ -119,7 +119,7 @@ test('V8.2: preference status dismisses, restarts its timeout and is not restore
  env.advanceTime(2999);assert.ok(toast.textContent);env.advanceTime(1);assert.equal(toast.textContent,'');
  assert.equal(app({storage:env.storageValue}).document.querySelector('.nx-cookie-toast').textContent,'');
  const css=fs.readFileSync(path.join(root,'css/consent.css'),'utf8');assert.match(css,/\.nx-cookie-toast:empty\s*\{\s*display:none/);
- for(const id of ['o-que-fazemos','diferencial'])assert.ok(doc.querySelector('#'+id+' .nx-veil'));
+ assert.ok(doc.querySelector('#diferencial .nx-veil'));assert.equal(doc.querySelectorAll('#o-que-fazemos .nx-feature .nx-card-copy').length,4);
 });
 
 test('V8.2: product text and CTA gradient samples meet AA against Nexus Void',()=>{

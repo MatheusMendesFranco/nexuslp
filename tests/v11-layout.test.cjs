@@ -1,8 +1,8 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const {environment}=require('./dom.cjs');
 const html=fs.readFileSync('dist/index.html','utf8'),css=fs.readFileSync('dist/css/v11.css','utf8'),doc=()=>environment(html).document;
 
-test('V11.1: all thirteen home cards are static and expose one heading/body without hidden controls',()=>{
- const d=doc();assert.equal(d.querySelectorAll('.nx-static-card').length,13);assert.equal(d.querySelectorAll('[data-flip], [data-flip-card], [data-exclusive-flips], .nx-flip-front, .nx-flip-back').length,0);assert.doesNotMatch(d.body.textContent,/Ver detalhes|Voltar à frente|Abrir etapa/);
+test('V11.1: remaining nine home cards are static and expose one heading/body without hidden controls',()=>{
+ const d=doc();assert.equal(d.querySelectorAll('.nx-static-card').length,9);assert.equal(d.querySelectorAll('[data-flip], [data-flip-card], [data-exclusive-flips], .nx-flip-front, .nx-flip-back').length,0);assert.doesNotMatch(d.body.textContent,/Ver detalhes|Voltar à frente|Abrir etapa/);
  for(const id of ['dores','o-que-fazemos','metodo'])for(const card of d.querySelector('#'+id).querySelectorAll('.nx-static-card')){assert.equal(card.querySelectorAll('h3').length,1);assert.ok(card.querySelector('.nx-card-copy').textContent.trim().length>30);assert.equal(card.querySelectorAll('button, a, [tabindex], [hidden], [aria-hidden]').length,0);}
 });
 test('V11.1: each study contains the complete source, metric, company, context, period and external link',()=>{
@@ -12,7 +12,7 @@ test('V11.1: each study contains the complete source, metric, company, context, 
 });
 test('V11.1: section labels use only authorized names; differential and benefits have explicit groups',()=>{
  const d=doc();assert.deepEqual(d.querySelectorAll('.nx-section-label').map(el=>el.textContent),['O problema','O que fazemos','Como funciona','Resultados de mercado','Simulador','Nosso diferencial','O que sua empresa ganha','Perguntas frequentes']);
- assert.equal(d.querySelectorAll('.nx-difference-highlight p').length,2);assert.equal(d.querySelectorAll('.nx-responsibility-pair p').length,2);assert.equal(d.querySelector('.nx-difference-close').textContent,'Tecnologia, acompanhamento e execução.');assert.equal(d.querySelectorAll('.nx-v11-benefits .nx-check').length,6);assert.equal(d.querySelectorAll('.nx-timeline li').length,3);assert.equal(d.querySelectorAll('.nx-trust-chips .nx-check').length,3);
+ assert.equal(d.querySelectorAll('.nx-difference-highlight p').length,2);assert.equal(d.querySelectorAll('.nx-responsibility-pair p').length,2);assert.equal(d.querySelector('.nx-difference-close').textContent,'Tecnologia, acompanhamento e execução.');assert.equal(d.querySelectorAll('.nx-v11-benefits .nx-check').length,6);assert.equal(d.querySelectorAll('.nx-timeline li').length,3);assert.equal(d.querySelectorAll('.nx-trust-chips').length,0);
 });
 test('V11.1: calculator revenue has semantic green styling, dynamic legend and grouped actions',()=>{
  const d=doc(),results=d.querySelector('.nx-sim-results');for(const key of ['monthly','annual'])assert.ok(results.querySelector(`[data-sim-result="${key}"]`).classList.contains('nx-revenue'));

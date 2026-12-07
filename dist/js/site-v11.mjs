@@ -21,7 +21,7 @@ function render(){const result=calculate(values);cancelAnimationFrame(animation)
 for(const el of document.querySelectorAll('[data-sim-choice]'))el.addEventListener('change',()=>{
  if(!el.checked)return;
  values[el.dataset.simChoice]=Number(el.value);used=true;
- render();clearTimeout(interactionTimer);interactionTimer=setTimeout(()=>{window.NEXUS?.track?.('simulator_interaction',{action:'change',origin:'simulator'});document.querySelector('[data-sim-live]').textContent='Faturamento bruto potencial mensal: '+currency.format(calculate(values).monthly);},600);
+ render();clearTimeout(interactionTimer);interactionTimer=setTimeout(()=>{window.NEXUS?.track?.('simulator_interaction',{action:'change',origin:'simulator'});document.querySelector('[data-sim-live]').textContent='Faturamento bruto potencial estimado mensal: '+currency.format(calculate(values).monthly);},600);
 });
 function focusForm(form){form.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});form.elements.name.focus({preventScroll:true});}
 document.querySelector('[data-sim-cta]').addEventListener('click',e=>{e.preventDefault();used=true;hidden();window.NEXUS?.track?.('simulator_cta',{origin:'simulator'});focusForm(document.querySelector('#form-final'));});
